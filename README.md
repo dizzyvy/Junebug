@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/junebug-logo.svg" alt="Junebug" width="372" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/junebug-logo.svg">
+    <img src="docs/assets/junebug-logo-light.svg" alt="Junebug" width="372" />
+  </picture>
 </p>
 
 <p align="center"><strong>Your retro library, everywhere you play.</strong></p>
