@@ -35,6 +35,10 @@ Junebug is an Android emulator frontend built on Libretro for phones, tablets, a
 
 Atari 2600, Atari 7800, Atari Lynx, NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Sega Genesis, Sega CD, Sega Master System, Game Gear, Nintendo 64, PlayStation, PSP, arcade (FinalBurn Neo), Nintendo DS, PC Engine, Neo Geo Pocket, WonderSwan, and Nintendo 3DS.
 
+## Download
+
+Download the latest stable version from [GitHub Releases](https://github.com/dizzyvy/Junebug/releases/latest). Choose the universal APK for broad compatibility or the APK matching your device's processor architecture. Verify downloads with the attached `SHA256SUMS` file.
+
 ## Build
 
 Android builds must run through GitHub Actions; do not build or package Junebug locally. The `Android APK` workflow builds the `freeBundleDebug` variant, which includes bundled emulator cores and the free app extensions. It runs for pushes and pull requests targeting `main`, and can also be started manually from the Actions tab.
