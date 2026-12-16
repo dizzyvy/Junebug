@@ -96,8 +96,8 @@ sleep 2
 capture settings
 tap 334 408
 capture settings-toggle-interaction
-adb shell input swipe 195 690 195 280 500
-sleep 2
+adb shell input swipe 195 690 195 210 500
+sleep 5
 capture settings-scrolled
 
 # Build paired and pixel-difference views for direct visual review.

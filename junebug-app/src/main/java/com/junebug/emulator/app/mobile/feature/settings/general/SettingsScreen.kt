@@ -173,6 +173,7 @@ private fun GeneralSettings() {
             state = booleanPreferenceState(R.string.pref_key_autosave, true),
             title = { Text(text = stringResource(id = R.string.settings_title_enable_autosave)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_enable_autosave)) },
+            verticalPadding = 8.dp,
         )
         JunebugSettingsSwitch(
             state = immersiveMode,
@@ -183,6 +184,7 @@ private fun GeneralSettings() {
             state = hdMode,
             title = { Text(text = stringResource(id = R.string.settings_title_hd_mode)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_hd_mode)) },
+            verticalPadding = 8.dp,
         )
         JunebugSettingsSlider(
             enabled = hdMode.value,

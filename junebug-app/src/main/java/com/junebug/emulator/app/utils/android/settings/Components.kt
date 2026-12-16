@@ -1,7 +1,10 @@
 package com.junebug.emulator.app.utils.android.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -20,8 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -31,8 +33,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -65,6 +73,7 @@ fun JunebugSettingsSwitch(
     icon: @Composable (() -> Unit)? = null,
     title: @Composable () -> Unit,
     subtitle: @Composable (() -> Unit)? = null,
+    verticalPadding: Dp = 14.dp,
     onCheckedChange: (Boolean) -> Unit = {},
 ) {
     val toggle: () -> Unit = {
@@ -74,7 +83,12 @@ fun JunebugSettingsSwitch(
         }
     }
 
-    JunebugSettingsRow(enabled = enabled, onClick = toggle, showDivider = true) {
+    JunebugSettingsRow(
+        enabled = enabled,
+        onClick = toggle,
+        showDivider = true,
+        verticalPadding = verticalPadding,
+    ) {
         if (icon != null) {
             icon()
             Spacer(modifier = Modifier.size(12.dp))
@@ -281,23 +295,70 @@ fun JunebugSettingsSlider(
         Column(modifier = Modifier.weight(1f)) {
             ProvideTextStyle(settingsTitleStyle(enabled)) { title() }
             ProvideTextStyle(settingsSubtitleStyle(enabled)) { subtitle() }
-            Slider(
-                value = state.value.toFloat(),
-                onValueChange = { state.value = it.roundToInt() },
-                valueRange = valueRange,
-                steps = steps,
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth().padding(top = 1.dp),
-                colors =
-                    SliderDefaults.colors(
-                        thumbColor = Color(0xFF7F8DA3),
-                        activeTrackColor = Color(0xFF52617A),
-                        inactiveTrackColor = Color(0xFF52617A),
-                        disabledThumbColor = Color(0xFF7F8DA3),
-                        disabledActiveTrackColor = Color(0xFF52617A),
-                        disabledInactiveTrackColor = Color(0xFF52617A),
-                    ),
-            )
+            val updateValue: (Float, Float) -> Unit = { position, width ->
+                if (enabled && width > 0f) {
+                    val fraction = (position / width).coerceIn(0f, 1f)
+                    state.value =
+                        (valueRange.start + fraction * (valueRange.endInclusive - valueRange.start))
+                            .roundToInt()
+                }
+            }
+            Canvas(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(32.dp)
+                        .padding(top = 1.dp)
+                        .semantics {
+                            progressBarRangeInfo =
+                                ProgressBarRangeInfo(state.value.toFloat(), valueRange, steps)
+                            setProgress { requested ->
+                                if (!enabled) {
+                                    false
+                                } else {
+                                    state.value = requested.roundToInt()
+                                    true
+                                }
+                            }
+                        }.pointerInput(valueRange, enabled) {
+                            detectTapGestures { updateValue(it.x, size.width.toFloat()) }
+                        }.pointerInput(valueRange, enabled) {
+                            detectDragGestures(
+                                onDragStart = { updateValue(it.x, size.width.toFloat()) },
+                            ) { change, _ ->
+                                change.consume()
+                                updateValue(change.position.x, size.width.toFloat())
+                            }
+                        },
+            ) {
+                val centerY = size.height / 2f
+                val startX = 6.dp.toPx()
+                val endX = size.width - 6.dp.toPx()
+                drawLine(
+                    color = Color(0xFF4F5F77),
+                    start = Offset(startX, centerY),
+                    end = Offset(endX, centerY),
+                    strokeWidth = 4.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+                val intervalCount = steps + 1
+                for (index in 0..intervalCount) {
+                    val markerX = startX + (endX - startX) * index / intervalCount
+                    drawCircle(
+                        color = Color(0xFF79869A),
+                        radius = 2.dp.toPx(),
+                        center = Offset(markerX, centerY),
+                    )
+                }
+                val fraction =
+                    ((state.value - valueRange.start) / (valueRange.endInclusive - valueRange.start))
+                        .coerceIn(0f, 1f)
+                drawCircle(
+                    color = Color(0xFF79869A),
+                    radius = 6.dp.toPx(),
+                    center = Offset(startX + (endX - startX) * fraction, centerY),
+                )
+            }
         }
     }
 }
