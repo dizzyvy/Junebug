@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460">
+  <rect width="960" height="460" rx="24" fill="#182235"/>
+  <rect x="16" y="16" width="928" height="428" rx="18" fill="none" stroke="#38445B" stroke-width="2"/>
+  <circle cx="480" cy="183" r="46" fill="#DEF67C"/>
+  <path d="M462 179c0-16 8-27 18-27s18 11 18 27c0 18-8 31-18 31s-18-13-18-31Z" fill="#182235"/>
+  <path d="m463 163-14-12m48 12 14-12m-47 60-12 11m44-11 12 11" stroke="#FFB955" stroke-width="5" stroke-linecap="round"/>
+  <text x="480" y="286" text-anchor="middle" fill="#F3F5F8" font-family="sans-serif" font-size="24" font-weight="600">Junebug screenshots</text>
+  <text x="480" y="326" text-anchor="middle" fill="#AFB9CA" font-family="sans-serif" font-size="16">Placeholder for non-commercial app captures</text>
+</svg>

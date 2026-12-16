@@ -10,11 +10,12 @@ output="$workspace/ui-verification"
 reference="$output/references"
 screenshots="$output/artifacts"
 comparisons="$output/comparisons"
+icon_previews="$output/icon-previews"
 database_copy="$temporary/junebug-ui.db"
 device_fixtures="/data/local/tmp/junebug-covers"
 device_cover_directory="files/covers"
 
-mkdir -p "$reference" "$screenshots" "$comparisons" "$temporary/ui-cover"
+mkdir -p "$reference" "$screenshots" "$comparisons" "$icon_previews" "$temporary/ui-cover"
 
 references=(
     home-reference
@@ -127,8 +128,45 @@ PY
 capture() {
     local name="$1"
     local expected_text="$2"
-    wait_for_text "$expected_text"
+    wait_for_stable_ui "$expected_text"
     adb exec-out screencap -p > "$screenshots/$name.png"
+}
+
+wait_for_stable_ui() {
+    local expected="$1"
+    local previous=""
+    local stable_count=0
+    local deadline=$((SECONDS + 20))
+    while (( SECONDS < deadline )); do
+        if wait_for_text "$expected" 3 && read_ui_hierarchy; then
+            local current
+            current="$(sha256sum "$window_dump" | cut -d ' ' -f 1)"
+            if [[ "$current" == "$previous" ]]; then
+                stable_count=$((stable_count + 1))
+                if (( stable_count >= 2 )); then return 0; fi
+            else
+                previous="$current"
+                stable_count=0
+            fi
+        fi
+        sleep 0.5
+    done
+    echo "Timed out waiting for stable UI: $expected" >&2
+    return 1
+}
+
+dismiss_immersive_prompt() {
+    local deadline=$((SECONDS + 15))
+    while (( SECONDS < deadline )); do
+        if read_ui_hierarchy && grep -q 'text="Got it"' "$window_dump"; then
+            adb shell input tap 330 190
+            wait_for_stable_ui 'Junebug logo'
+            return 0
+        fi
+        if grep -q 'Junebug logo' "$window_dump" 2>/dev/null; then return 0; fi
+        sleep 0.5
+    done
+    return 0
 }
 
 tap_and_wait() {
@@ -168,8 +206,8 @@ fi
 
 # The six captures follow the six supplied references in their fixed order.
 capture home Discover
-tap_and_wait 242 777 Systems
-capture systems Systems
+tap_and_wait 242 777 'Browse your games by console'
+capture systems 'Browse your games by console'
 tap_and_wait 148 777 'No favorites yet'
 capture favorites 'No favorites yet'
 tap_and_wait 195 517 Systems
@@ -185,7 +223,15 @@ wait_for_text 'HD mode quality'
 adb shell input swipe 195 690 195 387 500
 capture settings-scrolled 'HD mode quality'
 adb shell am start -W -n "$package/com.junebug.emulator.app.debug.DesignAssetPreviewActivity"
+dismiss_immersive_prompt
 capture junebug-logo-reference 'Junebug logo'
+adb shell am start -W -n "$package/com.junebug.emulator.app.debug.DesignAssetPreviewActivity" --es mode icons
+capture junebug-icon-previews 'Launcher icon previews'
+for icon_file in legacy-mdpi.png legacy-mdpi-round.png legacy-hdpi.png legacy-hdpi-round.png \
+    legacy-xhdpi.png legacy-xhdpi-round.png legacy-xxhdpi.png legacy-xxhdpi-round.png \
+    legacy-xxxhdpi.png legacy-xxxhdpi-round.png launcher-preview-sheet.png; do
+    adb exec-out run-as "$package" cat "files/icon-previews/$icon_file" > "$icon_previews/$icon_file"
+done
 
 # Compare the visible logo mark/wordmark crop from the supplied brand-board reference.
 convert "$reference/junebug-logo-reference.png" -crop 545x140+100+150 +repage \
@@ -222,8 +268,10 @@ for index in "${!comparison_screens[@]}"; do
 done
 
 for png in "$output"/**/*.png; do
-    if [[ ! -s "$png" ]] || (( $(wc -c < "$png") < 10000 )); then
-        echo "Missing or under-10 KB PNG: $png" >&2
+    minimum_bytes=10000
+    if [[ "$png" == "$icon_previews/legacy-"* ]]; then minimum_bytes=1; fi
+    if [[ ! -s "$png" ]] || (( $(wc -c < "$png") < minimum_bytes )); then
+        echo "Missing or under minimum PNG size: $png" >&2
         exit 1
     fi
     metadata="$(identify -regard-warnings -format '%m %w %h %k' "$png")"
