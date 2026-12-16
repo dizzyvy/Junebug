@@ -13,6 +13,7 @@ import com.junebug.emulator.lib.library.CoreID
 import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.savesync.SaveSyncManager
 import com.junebug.emulator.lib.storage.DirectoriesManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -59,13 +60,13 @@ class SaveSyncManagerImpl(
     override suspend fun sync(cores: Set<CoreID>): Unit =
         withContext(Dispatchers.IO) {
             synchronized(SYNC_LOCK) {
-                val saveSyncResult =
-                    runCatching {
-                        performSaveSyncForCores(cores)
-                    }
-
-                saveSyncResult.onFailure {
-                    Timber.e(it, "Error while performing save sync.")
+                try {
+                    performSaveSyncForCores(cores)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.e(e, "Error while performing save sync.")
+                    throw e
                 }
             }
         }

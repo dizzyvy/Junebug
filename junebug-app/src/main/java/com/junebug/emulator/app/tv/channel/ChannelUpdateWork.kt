@@ -12,6 +12,7 @@ import com.junebug.emulator.lib.injection.WorkerKey
 import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
+import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -25,8 +26,11 @@ class ChannelUpdateWork(context: Context, workerParams: WorkerParameters) :
 
         try {
             channelHandler.update()
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e, "Error in channel update")
+            return Result.retry()
         }
 
         return Result.success()

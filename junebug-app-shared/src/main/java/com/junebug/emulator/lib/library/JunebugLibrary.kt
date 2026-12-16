@@ -34,6 +34,7 @@ import com.junebug.emulator.lib.storage.StorageFile
 import com.junebug.emulator.lib.storage.StorageProvider
 import com.junebug.emulator.lib.storage.StorageProviderRegistry
 import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -52,19 +53,26 @@ class JunebugLibrary(
     private val biosManager: BiosManager,
     private val customCoverManager: CustomCoverManager,
 ) {
-    suspend fun indexLibrary() {
+    suspend fun indexLibrary(): Boolean {
         val startedAtMs = System.currentTimeMillis()
+        val indexingSucceeded =
+            try {
+                indexProviders(startedAtMs)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Library indexing stopped due to exception")
+                false
+            }
 
-        try {
-            indexProviders(startedAtMs)
-        } catch (e: Throwable) {
-            Timber.e(e, "Library indexing stopped due to exception")
-        } finally {
+        if (indexingSucceeded) {
             cleanUp(startedAtMs)
         }
 
         val executionTime = System.currentTimeMillis() - startedAtMs
         Timber.i("Library indexing completed in: $executionTime ms")
+        return indexingSucceeded
     }
 
     @OptIn(FlowPreview::class)
@@ -123,7 +131,7 @@ class JunebugLibrary(
         }
     }
 
-    private fun handleExistingEntries(
+    private suspend fun handleExistingEntries(
         entries: List<ScanEntry.GameFile>,
         startedAtMs: Long,
     ) {
@@ -145,7 +153,7 @@ class JunebugLibrary(
         junebugDb.gameDao().update(updatedGames)
     }
 
-    private fun updateDataFiles(
+    private suspend fun updateDataFiles(
         entries: List<ScanEntry.GameFile>,
         startedAtMs: Long,
     ) {
@@ -157,7 +165,7 @@ class JunebugLibrary(
         dataFiles
             .forEach { Timber.d("Updating data file: $it") }
 
-        junebugDb.dataFileDao().insert(dataFiles)
+        junebugDb.dataFileDao().replaceForGames(entries.map { it.game.id }.distinct(), dataFiles)
     }
 
     private fun convertIntoDataFile(

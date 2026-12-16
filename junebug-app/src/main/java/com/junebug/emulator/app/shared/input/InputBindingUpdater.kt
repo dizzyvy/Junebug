@@ -5,13 +5,8 @@ import android.content.Intent
 import android.view.InputDevice
 import android.view.KeyEvent
 import com.junebug.emulator.R
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
-@OptIn(DelicateCoroutinesApi::class)
 class InputBindingUpdater(private val inputDeviceManager: InputDeviceManager, intent: Intent) {
     val extras = parseExtras(intent)
 
@@ -28,7 +23,7 @@ class InputBindingUpdater(private val inputDeviceManager: InputDeviceManager, in
         Timber.d("Received input binding event: $event ${event.device}")
         return when (event.action) {
             KeyEvent.ACTION_DOWN -> onKeyDown(event)
-            KeyEvent.ACTION_UP -> onKeyUp(event)
+            KeyEvent.ACTION_UP -> isTargetedDevice(event.device)
             else -> false
         }
     }
@@ -37,16 +32,11 @@ class InputBindingUpdater(private val inputDeviceManager: InputDeviceManager, in
         return isTargetedDevice(event.device)
     }
 
-    private fun onKeyUp(event: KeyEvent): Boolean {
-        if (!isTargetedDevice(event.device)) return false
+    suspend fun updateBinding(event: KeyEvent) {
+        val device = event.device
+        if (event.action != KeyEvent.ACTION_UP || !isTargetedDevice(device) || device == null) return
 
-        runBlocking {
-            GlobalScope.async {
-                inputDeviceManager.updateBinding(event.device, RetroKey(extras.retroKey), InputKey(event.keyCode))
-            }
-        }
-
-        return true
+        inputDeviceManager.updateBinding(device, RetroKey(extras.retroKey), InputKey(event.keyCode))
     }
 
     private fun isTargetedDevice(device: InputDevice?): Boolean {

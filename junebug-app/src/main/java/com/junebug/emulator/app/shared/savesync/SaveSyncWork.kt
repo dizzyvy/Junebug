@@ -23,6 +23,7 @@ import com.junebug.emulator.lib.savesync.SaveSyncManager
 import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
@@ -53,8 +54,11 @@ class SaveSyncWork(context: Context, workerParams: WorkerParameters) :
 
         try {
             saveSyncManager.sync(coresToSync)
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e, "Error in saves sync")
+            return Result.retry()
         }
 
         return Result.success()

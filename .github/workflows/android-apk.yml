@@ -31,13 +31,270 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build bundled debug APK
-        run: ./gradlew --no-daemon assembleFreeBundleDebug
+      - name: Prepare signing keystores
+        env:
+          JUNEBUG_DEBUG_KEYSTORE_B64: ${{ secrets.JUNEBUG_DEBUG_KEYSTORE_B64 }}
+          JUNEBUG_RELEASE_KEYSTORE_B64: ${{ secrets.JUNEBUG_RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$JUNEBUG_DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_DEBUG_KEYSTORE_B64" | base64 --decode > keystore/junebug-debug.keystore
+          fi
+          if [ -n "$JUNEBUG_RELEASE_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_RELEASE_KEYSTORE_B64" | base64 --decode > keystore/junebug-release.keystore
+          fi
 
-      - name: Upload APK
+      - name: Build bundled debug APKs
+        run: ./gradlew --no-daemon --stacktrace assembleFreeBundleDebug
+        env: { GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000" }
+
+      - name: Prepare and verify ABI APK artifacts
+        run: |
+          python3 - <<'PY'
+          import json
+          import struct
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          output_dir = Path("junebug-app/build/outputs/apk/freeBundle/debug")
+          metadata = json.loads((output_dir / "output-metadata.json").read_text())
+          expected_abis = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
+          expected_elf_machines = {
+              "arm64-v8a": 183,
+              "armeabi-v7a": 40,
+              "x86": 3,
+              "x86_64": 62,
+          }
+          expected_elf_classes = {
+              "arm64-v8a": 2,
+              "armeabi-v7a": 1,
+              "x86": 1,
+              "x86_64": 2,
+          }
+
+          def validate_elf(path, data, abi):
+              is_64_bit = expected_elf_classes[abi] == 2
+              header_size = 64 if is_64_bit else 52
+              if len(data) < header_size or data[:4] != b"\x7fELF":
+                  raise SystemExit(f"{path} is not a complete ELF header")
+              if data[4] != expected_elf_classes[abi] or data[5] != 1 or data[6] != 1:
+                  raise SystemExit(f"{path} has an invalid ELF class, byte order, or version")
+
+              endian = "<"
+              elf_type, machine = struct.unpack_from(f"{endian}HH", data, 16)
+              if elf_type != 3 or machine != expected_elf_machines[abi]:
+                  raise SystemExit(f"{path} has ELF type/machine {elf_type}/{machine}, expected ET_DYN/{expected_elf_machines[abi]}")
+
+              if is_64_bit:
+                  program_offset = struct.unpack_from(f"{endian}Q", data, 32)[0]
+                  declared_header_size, entry_size, entry_count = struct.unpack_from(f"{endian}HHH", data, 52)
+                  minimum_entry_size = 56
+              else:
+                  program_offset = struct.unpack_from(f"{endian}I", data, 28)[0]
+                  declared_header_size, entry_size, entry_count = struct.unpack_from(f"{endian}HHH", data, 40)
+                  minimum_entry_size = 32
+
+              table_end = program_offset + entry_size * entry_count
+              if (
+                  declared_header_size < header_size
+                  or entry_size < minimum_entry_size
+                  or entry_count == 0
+                  or program_offset > len(data)
+                  or table_end > len(data)
+              ):
+                  raise SystemExit(f"{path} has an invalid ELF program-header table")
+
+              has_load_segment = False
+              for index in range(entry_count):
+                  offset = program_offset + index * entry_size
+                  segment_type = struct.unpack_from(f"{endian}I", data, offset)[0]
+                  if is_64_bit:
+                      segment_offset = struct.unpack_from(f"{endian}Q", data, offset + 8)[0]
+                      file_size = struct.unpack_from(f"{endian}Q", data, offset + 32)[0]
+                      memory_size = struct.unpack_from(f"{endian}Q", data, offset + 40)[0]
+                  else:
+                      segment_offset = struct.unpack_from(f"{endian}I", data, offset + 4)[0]
+                      file_size, memory_size = struct.unpack_from(f"{endian}II", data, offset + 16)
+                  if segment_offset > len(data) or file_size > len(data) - segment_offset:
+                      raise SystemExit(f"{path} has an out-of-bounds ELF segment")
+                  if segment_type == 1:
+                      if memory_size < file_size:
+                          raise SystemExit(f"{path} has an invalid load segment size")
+                      has_load_segment = True
+              if not has_load_segment:
+                  raise SystemExit(f"{path} has no loadable ELF segment")
+
+          apk_by_abi = {}
+          universal_apk = None
+
+          for element in metadata["elements"]:
+              apk_path = output_dir / element["outputFile"]
+              if not apk_path.is_file():
+                  raise SystemExit(f"Missing Gradle APK output: {apk_path}")
+
+              abi = next(
+                  (item["value"] for item in element.get("filters", []) if item.get("filterType") == "ABI"),
+                  None,
+              )
+              if abi is None:
+                  if universal_apk is not None:
+                      raise SystemExit("Gradle produced more than one unfiltered APK output")
+                  universal_apk = apk_path
+              else:
+                  if abi not in expected_abis or abi in apk_by_abi:
+                      raise SystemExit(f"Unexpected or duplicate ABI output: {abi}")
+                  apk_by_abi[abi] = apk_path
+
+          if set(apk_by_abi) != expected_abis or universal_apk is None:
+              raise SystemExit(
+                  f"Incomplete APK outputs: ABIs={sorted(apk_by_abi)}, universal={universal_apk is not None}"
+              )
+
+          artifacts_dir = Path("apk-artifacts")
+          artifacts_dir.mkdir(exist_ok=True)
+          outputs = {**apk_by_abi, "universal": universal_apk}
+
+          for label, source in outputs.items():
+              with zipfile.ZipFile(source) as apk:
+                  packaged_abis = {
+                      name.split("/")[1]
+                      for name in apk.namelist()
+                      if name.startswith("lib/") and name.count("/") >= 2
+                  }
+                  expected_packaged_abis = expected_abis if label == "universal" else {label}
+                  if packaged_abis != expected_packaged_abis:
+                      raise SystemExit(
+                          f"{source.name} contains ABIs {sorted(packaged_abis)}, expected {sorted(expected_packaged_abis)}"
+                      )
+
+                  for abi in sorted(expected_packaged_abis):
+                      core_paths = sorted(
+                          name
+                          for name in apk.namelist()
+                          if name.startswith(f"lib/{abi}/") and name.endswith("_libretro_android.so")
+                      )
+                      if len(core_paths) != 20:
+                          raise SystemExit(
+                              f"{source.name} contains {len(core_paths)} core entries for {abi}; expected 20"
+                          )
+
+                      available_cores = []
+                      placeholders = []
+                      for core_path in core_paths:
+                          library = apk.read(core_path)
+                          if not library:
+                              placeholders.append(Path(core_path).name)
+                              continue
+                          validate_elf(core_path, library, abi)
+                          available_cores.append(Path(core_path).name)
+
+                      print(
+                          f"{source.name} {abi} usable cores ({len(available_cores)}): "
+                          f"{', '.join(available_cores)}"
+                      )
+                      print(
+                          f"{source.name} {abi} empty placeholders ({len(placeholders)}): "
+                          f"{', '.join(placeholders) or 'none'}"
+                      )
+
+                      for native_path in (
+                          name
+                          for name in apk.namelist()
+                          if name.startswith(f"lib/{abi}/") and name.endswith(".so")
+                      ):
+                          if native_path in core_paths:
+                              continue
+                          library = apk.read(native_path)
+                          validate_elf(native_path, library, abi)
+
+              destination = artifacts_dir / f"junebug-app-free-bundle-debug-{label}.apk"
+              shutil.copyfile(source, destination)
+              print(f"{destination.name}: {destination.stat().st_size} bytes")
+          PY
+
+      - name: Upload universal APK
         uses: actions/upload-artifact@v7
         with:
-          name: junebug-android-apk
-          path: junebug-app/build/outputs/apk/freeBundle/debug/junebug-app-free-bundle-debug.apk
+          name: junebug-android-apk-universal
+          path: apk-artifacts/junebug-app-free-bundle-debug-universal.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload arm64-v8a APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: junebug-android-apk-arm64-v8a
+          path: apk-artifacts/junebug-app-free-bundle-debug-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload armeabi-v7a APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: junebug-android-apk-armeabi-v7a
+          path: apk-artifacts/junebug-app-free-bundle-debug-armeabi-v7a.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload x86 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: junebug-android-apk-x86
+          path: apk-artifacts/junebug-app-free-bundle-debug-x86.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload x86_64 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: junebug-android-apk-x86_64
+          path: apk-artifacts/junebug-app-free-bundle-debug-x86_64.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  verify-play-variant:
+    name: Verify Play bundled debug package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepare signing keystores
+        env:
+          JUNEBUG_DEBUG_KEYSTORE_B64: ${{ secrets.JUNEBUG_DEBUG_KEYSTORE_B64 }}
+          JUNEBUG_RELEASE_KEYSTORE_B64: ${{ secrets.JUNEBUG_RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$JUNEBUG_DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_DEBUG_KEYSTORE_B64" | base64 --decode > keystore/junebug-debug.keystore
+          fi
+          if [ -n "$JUNEBUG_RELEASE_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_RELEASE_KEYSTORE_B64" | base64 --decode > keystore/junebug-release.keystore
+          fi
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Assemble Play bundled debug package with stacktrace
+        run: ./gradlew --no-daemon assemblePlayBundleDebug --stacktrace
+        env: { GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000" }

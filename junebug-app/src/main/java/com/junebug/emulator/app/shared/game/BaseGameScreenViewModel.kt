@@ -11,6 +11,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.feature.game.GameService
 import com.junebug.emulator.app.mobile.feature.settings.SettingsManager
 import com.junebug.emulator.app.shared.game.viewmodel.GameViewModelInput
@@ -38,6 +39,7 @@ import com.junebug.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.libretrodroid.GLRetroView
 import gg.padkit.inputevents.InputEvent
 import gg.padkit.inputstate.InputState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -279,7 +281,9 @@ class BaseGameScreenViewModel(
             try {
                 delay(appContext.longAnimationDuration().toLong())
                 retroGameView.retroGameViewFlow().reset()
-            } catch (e: Throwable) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 Timber.e(e, "Error in reset")
             }
         }
@@ -288,8 +292,18 @@ class BaseGameScreenViewModel(
         if (loadingState.value) return
         viewModelScope.launch {
             withLoading {
-                val snapshot = saves.captureSaveSnapshot(true) ?: return@launch
-                saves.writeSaveSnapshot(snapshot)
+                try {
+                    val snapshot =
+                        saves.captureSaveSnapshot(true)
+                            ?: throw IllegalStateException("Game state is not available to save")
+                    saves.writeSaveSnapshot(snapshot)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.e(e, "Failed to save progress while finishing game")
+                    sideEffects.requestFailureFinish(appContext.getString(R.string.game_toast_save_failed))
+                    return@withLoading
+                }
                 sideEffects.requestSuccessfulFinish()
             }
         }

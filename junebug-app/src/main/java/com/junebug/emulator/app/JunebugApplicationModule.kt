@@ -143,7 +143,6 @@ abstract class JunebugApplicationModule {
             Room.databaseBuilder(app, JunebugDatabase::class.java, JunebugDatabase.DB_NAME)
                 .addCallback(GameSearchDao.CALLBACK)
                 .addMigrations(GameSearchDao.MIGRATION, Migrations.VERSION_8_9, Migrations.VERSION_9_10)
-                .fallbackToDestructiveMigration()
                 .build()
 
         @Provides

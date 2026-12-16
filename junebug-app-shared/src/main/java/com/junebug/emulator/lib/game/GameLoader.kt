@@ -20,7 +20,6 @@
 package com.junebug.emulator.lib.game
 
 import android.content.Context
-import android.os.Build
 import com.junebug.emulator.lib.bios.BiosManager
 import com.junebug.emulator.lib.core.CoreVariable
 import com.junebug.emulator.lib.core.CoreVariablesManager
@@ -37,6 +36,7 @@ import com.junebug.emulator.lib.saves.SavesManager
 import com.junebug.emulator.lib.saves.StatesManager
 import com.junebug.emulator.lib.storage.DirectoriesManager
 import com.junebug.emulator.lib.storage.RomFiles
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
@@ -101,7 +101,10 @@ class GameLoader(
                     runCatching {
                         val data = savesManager.getSaveRAM(game, systemCoreConfig)
                         desmumeMigrationHandler.resolveSaveData(game, systemCoreConfig.coreID, data)
-                    }.getOrElse { throw GameLoaderException(GameLoaderError.Saves) }
+                    }.getOrElse {
+                        if (it is CancellationException) throw it
+                        throw GameLoaderException(GameLoaderError.Saves)
+                    }
                 val saveRAMData = saveRAM.data
 
                 val quickSaveData =
@@ -118,7 +121,10 @@ class GameLoader(
                         } else {
                             null
                         }
-                    }.getOrElse { throw GameLoaderException(GameLoaderError.Saves) }
+                    }.getOrElse {
+                        if (it is CancellationException) throw it
+                        throw GameLoaderException(GameLoaderError.Saves)
+                    }
 
                 val coreVariables =
                     coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig)
@@ -144,6 +150,8 @@ class GameLoader(
             } catch (e: GameLoaderException) {
                 Timber.e(e, "Error while preparing game")
                 throw e
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Timber.e(e, "Error while preparing game")
                 throw GameLoaderException(GameLoaderError.Generic)
@@ -152,7 +160,7 @@ class GameLoader(
 
     private fun isArchitectureSupported(systemCoreConfig: SystemCoreConfig): Boolean {
         val supportedOnlyArchitectures = systemCoreConfig.supportedOnlyArchitectures ?: return true
-        return Build.SUPPORTED_ABIS.toSet().intersect(supportedOnlyArchitectures).isNotEmpty()
+        return currentProcessAbi()?.let(supportedOnlyArchitectures::contains) == true
     }
 
     private fun findLibrary(
@@ -167,7 +175,7 @@ class GameLoader(
 
         return files
             .flatMap { it.walkBottomUp() }
-            .firstOrNull { it.name == coreID.libretroFileName }
+            .firstOrNull { it.name == coreID.libretroFileName && it.isElfForCurrentProcess() }
     }
 
     @Suppress("ArrayInDataClass")

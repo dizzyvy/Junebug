@@ -1,5 +1,6 @@
 package com.junebug.emulator.common.coroutines
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -16,6 +17,8 @@ fun CoroutineScope.safeLaunch(
     launch(context) {
         try {
             block()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Throwable) {
             Timber.e(e)
         }
@@ -31,12 +34,25 @@ suspend fun <T> retry(
 
     val lastAttempt = attempts - 1
     for (attempt in 0 until lastAttempt) {
-        val result = runCatching { block(attempt) }
+        val result =
+            try {
+                Result.success(block(attempt))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Result.failure(e)
+            }
         if (result.isSuccess) {
             return result
         }
         delay((attempt + 1) * delay)
     }
 
-    return runCatching { block(lastAttempt) }
+    return try {
+        Result.success(block(lastAttempt))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
 }

@@ -1,10 +1,7 @@
 package com.junebug.emulator.app.shared
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.feature.shortcuts.ShortcutsGenerator
 import com.junebug.emulator.app.shared.game.GameLauncher
@@ -13,8 +10,9 @@ import com.junebug.emulator.common.displayToast
 import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.db.JunebugDatabase
 import com.junebug.emulator.lib.library.db.entity.Game
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class GameInteractor(
     private val activity: BusyActivity,
@@ -28,17 +26,11 @@ class GameInteractor(
         if (!ensureNotBusy()) {
             return
         }
-        if (!ensureNotificationsPermissionAvailable()) {
-            return
-        }
         gameLauncher.launchGameAsync(activity.activity(), game, true, useLeanback)
     }
 
     fun onGameRestart(game: Game) {
         if (!ensureNotBusy()) {
-            return
-        }
-        if (!ensureNotificationsPermissionAvailable()) {
             return
         }
         gameLauncher.launchGameAsync(activity.activity(), game, false, useLeanback)
@@ -48,13 +40,13 @@ class GameInteractor(
         game: Game,
         isFavorite: Boolean,
     ) {
-        GlobalScope.launch {
-            junebugDb.gameDao().update(game.copy(isFavorite = isFavorite))
+        launchAction {
+            junebugDb.gameDao().updateFavorite(game.id, isFavorite)
         }
     }
 
     fun onCreateShortcut(game: Game) {
-        GlobalScope.launch {
+        launchAction {
             shortcutsGenerator.pinShortcutForGame(game)
         }
     }
@@ -67,14 +59,14 @@ class GameInteractor(
         game: Game,
         customName: String,
     ) {
-        GlobalScope.launch {
-            junebugDb.gameDao().update(game.copy(customName = customName))
+        launchAction {
+            junebugDb.gameDao().updateCustomName(game.id, customName)
         }
     }
 
     fun onClearCustomName(game: Game) {
-        GlobalScope.launch {
-            junebugDb.gameDao().update(game.copy(customName = null))
+        launchAction {
+            junebugDb.gameDao().updateCustomName(game.id, null)
         }
     }
 
@@ -87,9 +79,10 @@ class GameInteractor(
         game: Game,
         sourceUri: String,
     ) {
-        GlobalScope.launch {
-            val localUri = customCoverManager.importCover(game.id, Uri.parse(sourceUri))
-            junebugDb.gameDao().update(game.copy(customCoverUri = localUri))
+        launchAction(R.string.game_interactor_custom_cover_failed) {
+            customCoverManager.replaceCover(game.id, Uri.parse(sourceUri)) { localUri ->
+                junebugDb.gameDao().updateCustomCoverUri(game.id, localUri)
+            }
         }
     }
 
@@ -98,29 +91,27 @@ class GameInteractor(
      * clears the database field.
      */
     fun onClearCustomCoverUri(game: Game) {
-        GlobalScope.launch {
-            customCoverManager.deleteCover(game.id)
-            junebugDb.gameDao().update(game.copy(customCoverUri = null))
+        launchAction {
+            customCoverManager.clearCover(game.id) {
+                junebugDb.gameDao().updateCustomCoverUri(game.id, null)
+            }
         }
     }
 
-    private fun ensureNotificationsPermissionAvailable(): Boolean {
-        if (useLeanback || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return true
+    private fun launchAction(
+        failureMessageRes: Int? = null,
+        block: suspend () -> Unit,
+    ) {
+        activity.lifecycleScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Game library action failed")
+                failureMessageRes?.let { activity.activity().displayToast(it) }
+            }
         }
-
-        val permissionResult =
-            ContextCompat.checkSelfPermission(
-                activity.activity(),
-                Manifest.permission.POST_NOTIFICATIONS,
-            )
-
-        if (permissionResult == PackageManager.PERMISSION_GRANTED) {
-            return true
-        }
-
-        activity.activity().displayToast(R.string.game_interactor_notification_permission_required)
-        return false
     }
 
     private fun ensureNotBusy(): Boolean {

@@ -12,6 +12,7 @@ import com.junebug.emulator.lib.library.JunebugLibrary
 import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -35,20 +36,21 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
 
         setForegroundAsync(foregroundInfo)
 
-        val result =
+        val indexingSucceeded =
             withContext(Dispatchers.IO) {
-                kotlin.runCatching {
+                try {
                     junebugLibrary.indexLibrary()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.e("Library indexing work terminated with an exception:", e)
+                    false
                 }
             }
 
-        result.exceptionOrNull()?.let {
-            Timber.e("Library indexing work terminated with an exception:", it)
-        }
-
         LibraryIndexScheduler.scheduleCoreUpdate(applicationContext)
 
-        return Result.success()
+        return if (indexingSucceeded) Result.success() else Result.retry()
     }
 
     @dagger.Module(subcomponents = [Subcomponent::class])
