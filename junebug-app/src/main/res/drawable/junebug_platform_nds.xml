@@ -23,7 +23,7 @@
     <path android:fillColor="#00000000" android:strokeColor="#DEF67C" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M315 358H315.01M311.01 362H311.02M319.02 362H319.03M315.03 366H315.04" />
     <path android:fillColor="#344342" android:pathData="M316 306H320ZM316 310H320ZM252 306H256ZM252 310H256Z" />
     <path android:fillColor="#00000000" android:strokeColor="#DEF67C" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M316 306H320M316 310H320M252 306H256M252 310H256" />
-    <path android:fillColor="black" android:pathData="M315 377H320Z" />
+    <path android:fillColor="#000000" android:pathData="M315 377H320Z" />
     <path android:fillColor="#00000000" android:strokeColor="#FFB955" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M315 377H320" />
   </group>
 </vector>
