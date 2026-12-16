@@ -49,11 +49,17 @@ fun JunebugSettingsList(
 
     var showDialog by remember { mutableStateOf(false) }
 
-    val safeSubtitle =
+    val safeSubtitle: (@Composable () -> Unit)? =
+        if (state.value >= 0 && useSelectedValueAsSubtitle) {
+            null
+        } else {
+            subtitle
+        }
+    val selectedValue: (@Composable () -> Unit)? =
         if (state.value >= 0 && useSelectedValueAsSubtitle) {
             { Text(text = items[state.value]) }
         } else {
-            subtitle
+            null
         }
 
     JunebugSettingsMenuLink(
@@ -61,6 +67,7 @@ fun JunebugSettingsList(
         icon = icon,
         title = title,
         subtitle = safeSubtitle,
+        trailingValue = selectedValue,
         action = action,
         onClick = { showDialog = true },
     )

@@ -1,6 +1,35 @@
-# Junebug
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/junebug-logo.svg">
+    <img src="docs/assets/junebug-logo-light.svg" alt="Junebug" width="372" />
+  </picture>
+</p>
 
-Junebug is an Android emulator frontend built on Libretro. It supports phones, tablets, and Android TV, with automatic game library scanning, save states, controller and touch input, cloud save sync, and downloadable emulator cores.
+<p align="center"><strong>Your retro library, everywhere you play.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/dizzyvy/Junebug/actions/workflows/android-apk.yml"><img alt="Android APK workflow" src="https://github.com/dizzyvy/Junebug/actions/workflows/android-apk.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/dizzyvy/Junebug/actions/workflows/checkstyle.yml"><img alt="Checkstyle workflow" src="https://github.com/dizzyvy/Junebug/actions/workflows/checkstyle.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/dizzyvy/Junebug/pulls"><img alt="Pull requests welcome" src="https://img.shields.io/badge/contributions-welcome-DEF67C?labelColor=182235"></a>
+</p>
+
+Junebug is an Android emulator frontend built on Libretro for phones, tablets, and Android TV. Keep a retro library organized, pick up games across supported systems, and play with touch controls or a controller.
+
+## Features
+
+- Automatically scan and organize a game library.
+- Save and resume games with save states and save RAM.
+- Play with controller support and configurable touch input.
+- Sync saves with Google Drive in the Play edition.
+- Update cores in the app or use bundled cores in the free edition.
+- Use the mobile interface on phones and tablets, or the remote-friendly Android TV interface.
+
+## Screenshots
+
+<!-- Replace this placeholder with non-commercial Junebug UI screenshots. -->
+<p align="center">
+  <img src="docs/assets/screenshots-placeholder.svg" alt="Junebug app screenshot placeholder" width="780" />
+</p>
 
 ## Supported systems
 

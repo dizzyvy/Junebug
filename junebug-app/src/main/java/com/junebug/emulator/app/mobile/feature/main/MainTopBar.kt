@@ -4,13 +4,17 @@ import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
@@ -19,14 +23,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -38,8 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -67,6 +71,13 @@ fun MainTopBar(
         AnimatedVisibility(mainUIState.operationInProgress) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(Color(0xFF303E55)),
+        )
     }
 }
 
@@ -80,9 +91,10 @@ fun JunebugTopAppBar(
     onUpdateQueryString: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val topBarColor = BottomAppBarDefaults.containerColor
+    val topBarColor = Color(0xFF182235)
 
     TopAppBar(
+        modifier = Modifier.padding(top = 7.dp),
         title = {
             if (route == MainRoute.SEARCH) {
                 JunebugSearchView(
@@ -90,13 +102,21 @@ fun JunebugTopAppBar(
                     onUpdateQueryString = onUpdateQueryString,
                 )
             } else {
-                Text(text = stringResource(route.titleId))
+                Image(
+                    painter = painterResource(R.drawable.junebug_brand_header),
+                    contentDescription = stringResource(R.string.junebug_name),
+                    modifier = Modifier.offset(x = 4.dp, y = (-2).dp).width(137.dp).height(33.dp),
+                    contentScale = ContentScale.FillBounds,
+                )
             }
         },
         colors =
             TopAppBarDefaults.topAppBarColors(
                 scrolledContainerColor = topBarColor,
                 containerColor = topBarColor,
+                titleContentColor = Color(0xFFF4F6FA),
+                navigationIconContentColor = Color(0xFFAFB9CA),
+                actionIconContentColor = Color(0xFFAFB9CA),
             ),
         navigationIcon = {
             AnimatedVisibility(
@@ -136,6 +156,7 @@ fun JunebugTopBarActions(
 ) {
     Row {
         IconButton(
+            modifier = Modifier.offset(x = (-13).dp),
             onClick = { onHelpPressed() },
         ) {
             Icon(
@@ -145,6 +166,7 @@ fun JunebugTopBarActions(
         }
         if (saveSyncEnabled) {
             IconButton(
+                modifier = Modifier.offset(x = (-13).dp),
                 onClick = { SaveSyncWork.enqueueManualWork(context.applicationContext) },
                 enabled = !operationsInProgress,
             ) {
@@ -156,6 +178,7 @@ fun JunebugTopBarActions(
         }
         if (route.showBottomNavigation) {
             IconButton(
+                modifier = Modifier.offset(x = (-13).dp),
                 onClick = { navController.navigate(MainRoute.SETTINGS.route) },
             ) {
                 Icon(

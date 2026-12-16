@@ -1,12 +1,18 @@
 package com.junebug.emulator.app.mobile.shared.compose.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.junebug.emulator.R
 import com.junebug.emulator.app.shared.systems.MetaSystemInfo
 
@@ -32,8 +38,10 @@ fun JunebugSystemCard(
         }
 
     ElevatedCard(
-        modifier = modifier,
+        modifier = modifier.border(BorderStroke(1.dp, Color(0xFF34425B)), RoundedCornerShape(16.dp)),
         onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFF202D43)),
     ) {
         Column(
             modifier =

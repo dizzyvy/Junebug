@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameCard
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugPageHeader
 import com.junebug.emulator.app.utils.android.ComposableLifecycle
 import com.junebug.emulator.common.displayDetailsSettingsScreen
 import com.junebug.emulator.lib.library.db.entity.Game
@@ -132,11 +133,21 @@ private fun HomeScreen(
                 onAction = onOpenCoreSelection,
             )
         }
+        JunebugPageHeader(
+            label = stringResource(R.string.junebug_home_kicker),
+            title = stringResource(R.string.discover),
+            subtitle = stringResource(R.string.junebug_home_subtitle),
+            count = "%02d GAMES".format(state.recentGames.size),
+            topPadding = 11.dp,
+            titleTopPadding = 12.dp,
+        )
         HomeRow(
             stringResource(id = R.string.recent),
             state.recentGames,
             onGameClicked,
             onGameLongClick,
+            showTitle = false,
+            modifier = Modifier.padding(top = 13.dp),
         )
         HomeRow(
             stringResource(id = R.string.favorites),
@@ -160,30 +171,34 @@ private fun HomeRow(
     games: List<Game>,
     onGameClicked: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
+    showTitle: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     if (games.isEmpty()) {
         return
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-        )
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showTitle) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp),
+            )
+        }
         LazyRow(
             modifier =
                 Modifier
                     .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(13.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
         ) {
             items(games.size, key = { games[it].id }) { index ->
                 val game = games[index]
                 JunebugGameCard(
                     modifier =
                         Modifier
-                            .widthIn(0.dp, 144.dp)
+                            .widthIn(0.dp, 168.dp)
                             .animateItem(),
                     game = game,
                     onClick = { onGameClicked(game) },
