@@ -258,6 +258,7 @@ jobs:
 
   ui-emulator:
     name: Pixel emulator UI screenshots
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
