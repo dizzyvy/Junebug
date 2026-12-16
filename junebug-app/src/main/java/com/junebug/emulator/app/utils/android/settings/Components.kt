@@ -29,9 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -237,6 +237,7 @@ private fun JunebugSettingsRow(
     )
 }
 
+@Composable
 private fun settingsTitleStyle(enabled: Boolean = true) =
     MaterialTheme.typography.bodyMedium.copy(
         color = Color(0xFFF4F6FA).copy(alpha = if (enabled) 1f else 0.45f),
@@ -245,6 +246,7 @@ private fun settingsTitleStyle(enabled: Boolean = true) =
         fontWeight = FontWeight.Medium,
     )
 
+@Composable
 private fun settingsSubtitleStyle(enabled: Boolean = true) =
     MaterialTheme.typography.bodySmall.copy(
         color = Color(0xFFAFB9CA).copy(alpha = if (enabled) 1f else 0.45f),
@@ -252,6 +254,7 @@ private fun settingsSubtitleStyle(enabled: Boolean = true) =
         lineHeight = 16.sp,
     )
 
+@Composable
 private fun settingsValueStyle() =
     MaterialTheme.typography.bodySmall.copy(
         color = Color(0xFFAFB9CA),
