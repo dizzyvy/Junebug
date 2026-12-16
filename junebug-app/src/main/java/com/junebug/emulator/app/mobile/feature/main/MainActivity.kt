@@ -215,6 +215,7 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
                                 ),
                             onGameClick = onGameClick,
                             onGameLongClick = onGameLongClick,
+                            onBrowseSystems = { navController.navigateToRoute(MainRoute.SYSTEMS) },
                         )
                     }
                     composable(MainRoute.SEARCH) {

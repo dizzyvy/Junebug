@@ -169,21 +169,21 @@ private fun HomeRow(
         Text(
             text = title,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp),
         )
         LazyRow(
             modifier =
                 Modifier
                     .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(13.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
         ) {
             items(games.size, key = { games[it].id }) { index ->
                 val game = games[index]
                 JunebugGameCard(
                     modifier =
                         Modifier
-                            .widthIn(0.dp, 144.dp)
+                            .widthIn(0.dp, 168.dp)
                             .animateItem(),
                     game = game,
                     onClick = { onGameClicked(game) },

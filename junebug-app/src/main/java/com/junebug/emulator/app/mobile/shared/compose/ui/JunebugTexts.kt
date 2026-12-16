@@ -34,7 +34,7 @@ fun JunebugTexts(
     subtitle: String,
 ) {
     Column(
-        modifier = modifier.padding(8.dp),
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 16.dp),
     ) {
         Text(
             text = title,

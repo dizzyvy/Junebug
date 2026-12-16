@@ -21,7 +21,7 @@ fun JunebugSystemImage(system: MetaSystemInfo) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(1.0f)
+                .aspectRatio(2.03f)
                 .background(Color(system.metaSystem.color())),
         contentAlignment = Alignment.Center,
     ) {
