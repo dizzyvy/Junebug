@@ -1,19 +1,23 @@
-name: Android Release APK
+name: GitHub Stable Release
 
 on:
-  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-release:
-    name: Build signed Junebug release APKs
+  release:
+    name: Build and publish signed Junebug release
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out source
+      - name: Check out release tag
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -26,6 +30,38 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Validate release tag and notes
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          build_file = Path("junebug-app/build.gradle.kts").read_text()
+          version_name = re.search(r'^\s*versionName\s*=\s*"([^"]+)"', build_file, re.MULTILINE)
+          version_code = re.search(r'^\s*versionCode\s*=\s*(\d+)', build_file, re.MULTILINE)
+          if not version_name or not version_code:
+              raise SystemExit("Could not read versionName/versionCode from junebug-app/build.gradle.kts")
+
+          version = version_name.group(1)
+          code = version_code.group(1)
+          tag = os.environ["GITHUB_REF_NAME"]
+          if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+              raise SystemExit(f"Release tag must use vMAJOR.MINOR.PATCH format: {tag}")
+          if tag != f"v{version}":
+              raise SystemExit(f"Tag {tag} does not match app version {version}")
+
+          notes = Path("release-notes") / f"{tag}.md"
+          if not notes.is_file():
+              raise SystemExit(f"Missing release notes file: {notes}")
+
+          with open(os.environ["GITHUB_ENV"], "a") as env_file:
+              env_file.write(f"RELEASE_VERSION={version}\n")
+              env_file.write(f"RELEASE_VERSION_CODE={code}\n")
+              env_file.write(f"RELEASE_NOTES_FILE={notes}\n")
+          print(f"Preparing Junebug {version} (version code {code}) from {tag}")
+          PY
 
       - name: Require release signing secrets
         env:
@@ -57,13 +93,20 @@ jobs:
           JUNEBUG_RELEASE_KEY_ALIAS: ${{ secrets.JUNEBUG_RELEASE_KEY_ALIAS }}
           JUNEBUG_RELEASE_KEY_PASSWORD: ${{ secrets.JUNEBUG_RELEASE_KEY_PASSWORD }}
 
-      - name: Verify signatures and prepare APK artifacts
+      - name: Verify signatures and prepare release assets
+        env:
+          JUNEBUG_RELEASE_STORE_PASSWORD: ${{ secrets.JUNEBUG_RELEASE_STORE_PASSWORD }}
+          JUNEBUG_RELEASE_KEY_ALIAS: ${{ secrets.JUNEBUG_RELEASE_KEY_ALIAS }}
         run: |
           python3 - <<'PY'
+          import hashlib
           import json
           import os
+          import re
           import shutil
           import subprocess
+          import tempfile
+          import zipfile
           from pathlib import Path
 
           output_dir = Path("junebug-app/build/outputs/apk/freeBundle/release")
@@ -72,7 +115,14 @@ jobs:
           apk_by_abi = {}
           universal_apk = None
 
+          if metadata.get("applicationId") != "com.junebug.emulator":
+              raise SystemExit(f"Unexpected release applicationId: {metadata.get('applicationId')}")
+
           for element in metadata["elements"]:
+              if str(element.get("versionCode")) != os.environ["RELEASE_VERSION_CODE"]:
+                  raise SystemExit(f"{element.get('outputFile')} has an unexpected versionCode")
+              if element.get("versionName") != os.environ["RELEASE_VERSION"]:
+                  raise SystemExit(f"{element.get('outputFile')} has an unexpected versionName")
               apk_path = output_dir / element["outputFile"]
               if not apk_path.is_file():
                   raise SystemExit(f"Missing Gradle APK output: {apk_path}")
@@ -103,9 +153,27 @@ jobs:
           if signer is None:
               raise SystemExit("Could not find apksigner in the Android SDK")
 
-          artifacts_dir = Path("apk-artifacts")
+          env = os.environ.copy()
+          keytool = shutil.which("keytool")
+          if keytool is None:
+              raise SystemExit("Could not find keytool in the JDK")
+          expected_certificate = subprocess.run(
+              [
+                  keytool, "-exportcert", "-keystore", "keystore/junebug-release.keystore",
+                  "-alias", os.environ["JUNEBUG_RELEASE_KEY_ALIAS"],
+                  "-storepass:env", "JUNEBUG_RELEASE_STORE_PASSWORD",
+              ],
+              check=True,
+              capture_output=True,
+              env=env,
+          ).stdout
+          expected_fingerprint = hashlib.sha256(expected_certificate).hexdigest().upper()
+
+          artifacts_dir = Path("release-assets")
           artifacts_dir.mkdir(exist_ok=True)
           outputs = {**apk_by_abi, "universal": universal_apk}
+          release_assets = []
+
           for label, source in outputs.items():
               result = subprocess.run(
                   [signer, "verify", "--verbose", "--print-certs", str(source)],
@@ -113,34 +181,86 @@ jobs:
                   capture_output=True,
                   text=True,
               )
+              verification_output = result.stdout + "\n" + result.stderr
               if result.returncode:
-                  raise SystemExit(f"Signature verification failed for {source.name}:\n{result.stderr}")
-              if "Verified using v1 scheme" not in result.stdout and "Verified using v2 scheme" not in result.stdout:
+                  raise SystemExit(f"Signature verification failed for {source.name}:\n{verification_output}")
+              if "Verified using v1 scheme" not in verification_output and "Verified using v2 scheme" not in verification_output:
                   raise SystemExit(f"No verified APK signature reported for {source.name}")
-              destination = artifacts_dir / f"junebug-free-bundle-release-{label}.apk"
+
+              with tempfile.TemporaryDirectory(prefix="junebug-apk-cert-") as tmp:
+                  tmp_path = Path(tmp)
+                  signature = tmp_path / "apk-signature.rsa"
+                  certificates = tmp_path / "apk-certificates.pem"
+                  signer_certificate = tmp_path / "apk-signer.pem"
+                  signer_certificate_der = tmp_path / "apk-signer.der"
+                  with zipfile.ZipFile(source) as apk:
+                      signature_name = next(
+                          (
+                              name for name in apk.namelist()
+                              if name.upper().startswith("META-INF/")
+                              and name.upper().endswith((".RSA", ".DSA", ".EC"))
+                          ),
+                          None,
+                      )
+                      if signature_name is None:
+                          raise SystemExit(f"No JAR signer certificate found in {source.name}")
+                      signature.write_bytes(apk.read(signature_name))
+
+                  subprocess.run(
+                      ["openssl", "pkcs7", "-inform", "DER", "-in", str(signature), "-print_certs", "-out", str(certificates)],
+                      check=True,
+                      capture_output=True,
+                  )
+                  cert_match = re.search(
+                      rb"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",
+                      certificates.read_bytes(),
+                      re.DOTALL,
+                  )
+                  if cert_match is None:
+                      raise SystemExit(f"Could not read signer certificate from {source.name}")
+                  signer_certificate.write_bytes(cert_match.group(0) + b"\n")
+                  subprocess.run(
+                      ["openssl", "x509", "-in", str(signer_certificate), "-outform", "DER", "-out", str(signer_certificate_der)],
+                      check=True,
+                      capture_output=True,
+                  )
+                  actual_fingerprint = hashlib.sha256(signer_certificate_der.read_bytes()).hexdigest().upper()
+
+              if actual_fingerprint != expected_fingerprint:
+                  raise SystemExit(f"{source.name} is signed with an unexpected certificate")
+
+              destination = artifacts_dir / f"Junebug-{os.environ['RELEASE_VERSION']}-{label}.apk"
               shutil.copyfile(source, destination)
-              print(f"Verified signed APK: {destination} ({destination.stat().st_size} bytes)")
-              for line in result.stdout.splitlines():
-                  if "Signer #1 certificate SHA-256 digest" in line:
-                      print(line)
+              release_assets.append(destination)
+              print(f"Verified signed APK: {destination.name} ({destination.stat().st_size} bytes)")
+
+          certificate_file = artifacts_dir / "SIGNING_CERTIFICATE_SHA256.txt"
+          certificate_file.write_text(f"SHA-256: {expected_fingerprint}\n")
+          release_assets.append(certificate_file)
+
+          checksum_file = artifacts_dir / "SHA256SUMS"
+          checksum_lines = []
+          for asset in sorted(release_assets, key=lambda path: path.name):
+              checksum = hashlib.sha256(asset.read_bytes()).hexdigest()
+              checksum_lines.append(f"{checksum}  {asset.name}")
+          checksum_file.write_text("\n".join(checksum_lines) + "\n")
+          release_assets.append(checksum_file)
+
+          with open(os.environ["GITHUB_ENV"], "a") as env_file:
+              env_file.write(f"RELEASE_ASSETS={artifacts_dir}\n")
+          print(f"Verified release signer certificate SHA-256: {expected_fingerprint}")
+          print(f"Prepared {len(outputs)} APKs, certificate fingerprint, and checksums.")
           PY
 
-      - name: Upload universal signed release APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: junebug-android-release-apk-universal
-          path: apk-artifacts/junebug-free-bundle-release-universal.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload ABI signed release APKs
-        uses: actions/upload-artifact@v7
-        with:
-          name: junebug-android-release-apks-by-abi
-          path: |
-            apk-artifacts/junebug-free-bundle-release-arm64-v8a.apk
-            apk-artifacts/junebug-free-bundle-release-armeabi-v7a.apk
-            apk-artifacts/junebug-free-bundle-release-x86.apk
-            apk-artifacts/junebug-free-bundle-release-x86_64.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish stable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$RELEASE_ASSETS"/*.apk \
+            "$RELEASE_ASSETS/SIGNING_CERTIFICATE_SHA256.txt" \
+            "$RELEASE_ASSETS/SHA256SUMS" \
+            --title "Junebug $RELEASE_VERSION" \
+            --notes-file "$RELEASE_NOTES_FILE" \
+            --verify-tag \
+            --latest
