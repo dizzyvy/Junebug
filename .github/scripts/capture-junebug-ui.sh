@@ -8,38 +8,142 @@ apk="${JUNEBUG_APK_PATH:?JUNEBUG_APK_PATH is required}"
 temporary="${RUNNER_TEMP:?RUNNER_TEMP is required}"
 output="$workspace/ui-verification"
 reference="$output/references"
-screenshots="$output/emulator"
+screenshots="$output/artifacts"
 comparisons="$output/comparisons"
-device_files="/storage/emulated/0/Android/data/$package/files/ui-reference"
 database_copy="$temporary/junebug-ui.db"
+device_fixtures="/data/local/tmp/junebug-covers"
+device_cover_directory="files/covers"
 
 mkdir -p "$reference" "$screenshots" "$comparisons" "$temporary/ui-cover"
 
-for reference_file in "$workspace"/ui-reference-assets/*.svg; do
-    name="$(basename "$reference_file" .svg)"
-    if [[ "$name" == "junebug-logo-reference" ]]; then
-        rsvg-convert "$reference_file" --output "$reference/$name.png"
+references=(
+    home-reference
+    systems-reference
+    favorites-reference
+    settings-reference
+    settings-scrolled-reference
+    junebug-logo-reference
+)
+captures=(home systems favorites settings settings-scrolled junebug-logo-reference)
+
+for index in "${!references[@]}"; do
+    source="$workspace/ui-reference-assets/${references[$index]}.svg"
+    destination="$reference/${references[$index]}.png"
+    if [[ "${references[$index]}" == "junebug-logo-reference" ]]; then
+        rsvg-convert "$source" --output "$destination"
     else
-        rsvg-convert --width 390 --height 844 "$reference_file" \
-            --output "$reference/$name.png"
+        rsvg-convert --width 390 --height 844 "$source" --output "$destination"
     fi
 done
 
-# The home design's two supplied card illustrations become deterministic cover fixtures.
-convert "$reference/home-reference.png" -crop 167x150+21+254 +repage "$temporary/ui-cover/cover-one.png"
-convert "$reference/home-reference.png" -crop 167x150+202+254 +repage "$temporary/ui-cover/cover-two.png"
+# Neutral, deterministic fixture art keeps the capture free of commercial game art.
+convert -size 167x150 xc:'#FFB955' \
+    -stroke '#D7953D' -strokewidth 2 -fill none \
+    -draw 'path "M112,0 L112,150 M122,0 L122,150 M132,0 L132,150 M142,0 L142,150 M112,42 L167,97 M112,72 L167,127"' \
+    -stroke none -fill '#182235' -font DejaVu-Sans-Bold -pointsize 38 \
+    -gravity center -annotate +0+0 'ONE' "$temporary/ui-cover/cover-one.png"
+convert -size 167x150 xc:'#DEF67C' \
+    -stroke '#B9D45F' -strokewidth 2 -fill none \
+    -draw 'path "M112,0 L112,150 M122,0 L122,150 M132,0 L132,150 M142,0 L142,150 M112,42 L167,97 M112,72 L167,127"' \
+    -stroke none -fill '#182235' -font DejaVu-Sans-Bold -pointsize 38 \
+    -gravity center -annotate +0+0 'TWO' "$temporary/ui-cover/cover-two.png"
+
+adb wait-for-device
+boot_deadline=$((SECONDS + 180))
+until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
+    if (( SECONDS >= boot_deadline )); then
+        echo 'Timed out waiting for sys.boot_completed=1' >&2
+        exit 1
+    fi
+    sleep 1
+done
 
 adb shell wm size 390x844
 adb shell wm density 160
 adb shell settings put system font_scale 1.0
 adb install -r "$apk"
+adb shell pm clear "$package"
 adb shell pm grant "$package" android.permission.POST_NOTIFICATIONS
 adb shell pm grant "$package" android.permission.RECORD_AUDIO
-adb shell am force-stop "$package"
-adb shell am start -W -n "$package/$activity"
-sleep 5
+package_details="$(adb shell dumpsys package "$package")"
+grep -q DEBUGGABLE <<< "$package_details" || {
+    echo "Installed package $package is not debuggable" >&2
+    exit 1
+}
+adb shell run-as "$package" id >/dev/null
 
-# Let Room create its real version 10 schema, then seed only this disposable emulator.
+adb shell rm -rf "$device_fixtures"
+adb shell mkdir -p "$device_fixtures"
+adb push "$temporary/ui-cover/cover-one.png" "$device_fixtures/cover-one.png"
+adb push "$temporary/ui-cover/cover-two.png" "$device_fixtures/cover-two.png"
+adb shell chmod -R a+rX "$device_fixtures"
+adb shell run-as "$package" mkdir -p "$device_cover_directory"
+adb shell run-as "$package" cp "$device_fixtures/cover-one.png" "$device_cover_directory/cover-one.png"
+adb shell run-as "$package" cp "$device_fixtures/cover-two.png" "$device_cover_directory/cover-two.png"
+
+mapfile -t device_cover_files < <(adb shell run-as "$package" ls -1 "$device_cover_directory" | tr -d '\r' | sort)
+expected_cover_files=(cover-one.png cover-two.png)
+if [[ "${#device_cover_files[@]}" -ne "${#expected_cover_files[@]}" ]] || \
+    [[ "${device_cover_files[*]}" != "${expected_cover_files[*]}" ]]; then
+    printf 'Unexpected fixture count/content: %s\n' "${device_cover_files[*]}" >&2
+    exit 1
+fi
+echo "Verified ${#device_cover_files[@]} app-private cover fixtures in files/covers"
+
+window_dump="$temporary/junebug-ui-window.xml"
+read_ui_hierarchy() {
+    adb shell uiautomator dump /data/local/tmp/junebug-ui-window.xml >/dev/null 2>&1 || return 1
+    adb exec-out cat /data/local/tmp/junebug-ui-window.xml > "$window_dump"
+}
+
+wait_for_text() {
+    local expected="$1"
+    local timeout_seconds="${2:-30}"
+    local deadline=$((SECONDS + timeout_seconds))
+    while (( SECONDS < deadline )); do
+        if read_ui_hierarchy && python3 - "$expected" "$window_dump" <<'PY'
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+expected = sys.argv[1]
+root = ET.parse(Path(sys.argv[2])).getroot()
+texts = [node.get("text", "") for node in root.iter()]
+if any("Pixel Launcher" in text for text in texts):
+    raise SystemExit(1)
+if not any(expected in text for text in texts):
+    raise SystemExit(1)
+PY
+        then
+            return 0
+        fi
+        sleep 0.5
+    done
+    echo "Timed out waiting for visible UI text: $expected" >&2
+    if [[ -f "$window_dump" ]]; then cat "$window_dump" >&2; fi
+    return 1
+}
+
+capture() {
+    local name="$1"
+    local expected_text="$2"
+    wait_for_text "$expected_text"
+    adb exec-out screencap -p > "$screenshots/$name.png"
+}
+
+tap_and_wait() {
+    adb shell input tap "$1" "$2"
+    wait_for_text "$3"
+}
+
+adb shell am start -W -n "$package/$activity"
+if ! wait_for_text Discover 20; then
+    adb shell input keyevent KEYCODE_BACK
+    adb shell am start -W -n "$package/$activity"
+    wait_for_text Discover
+fi
+
+# Seed Room only after its real schema exists, then relaunch the clean debug app.
 adb shell am force-stop "$package"
 adb exec-out run-as "$package" cat databases/junebug > "$database_copy"
 if adb shell run-as "$package" test -f databases/junebug-wal; then
@@ -48,116 +152,80 @@ fi
 if adb shell run-as "$package" test -f databases/junebug-shm; then
     adb exec-out run-as "$package" cat databases/junebug-shm > "$database_copy-shm"
 fi
-
-adb push "$temporary/ui-cover/cover-one.png" /sdcard/junebug-ui-cover-one.png
-adb push "$temporary/ui-cover/cover-two.png" /sdcard/junebug-ui-cover-two.png
-adb shell mkdir -p "$device_files"
-adb push "$temporary/ui-cover/cover-one.png" "$device_files/cover-one.png"
-adb push "$temporary/ui-cover/cover-two.png" "$device_files/cover-two.png"
-
+app_files_directory="$(adb shell run-as "$package" pwd | tr -d '\r')/files"
 python3 "$workspace/.github/scripts/seed-junebug-ui-db.py" \
     "$database_copy" \
-    "file://$device_files/cover-one.png" \
-    "file://$device_files/cover-two.png"
-
+    "file://$app_files_directory/covers/cover-one.png" \
+    "file://$app_files_directory/covers/cover-two.png"
 adb shell run-as "$package" rm -f databases/junebug databases/junebug-wal databases/junebug-shm
 adb shell "run-as $package sh -c 'cat > databases/junebug'" < "$database_copy"
 adb shell am start -W -n "$package/$activity"
-sleep 5
-adb shell input keyevent KEYCODE_BACK
-sleep 1
-adb shell am start -W -n "$package/$activity"
-sleep 3
+if ! wait_for_text Discover 20; then
+    adb shell input keyevent KEYCODE_BACK
+    adb shell am start -W -n "$package/$activity"
+    wait_for_text Discover
+fi
 
-assert_screen_text() {
-    local expected="$1"
-    local ui_dump="$temporary/junebug-ui-window.xml"
-    adb shell uiautomator dump /sdcard/junebug-ui-window.xml >/dev/null 2>&1
-    adb exec-out cat /sdcard/junebug-ui-window.xml > "$ui_dump"
-    python3 - "$expected" "$ui_dump" <<'PY'
-from pathlib import Path
-import sys
-import xml.etree.ElementTree as ET
-
-expected = sys.argv[1]
-root = ET.parse(Path(sys.argv[2])).getroot()
-visible_text = [node.get("text", "") for node in root.iter()]
-if any("Pixel Launcher" in value for value in visible_text):
-    raise SystemExit("Pixel Launcher overlay is covering the Junebug screen")
-if not any(expected in value for value in visible_text):
-    raise SystemExit(f"Expected {expected!r} in visible UI, found: {visible_text}")
-print(f"Verified visible screen text: {expected}")
-PY
-}
-
-capture() {
-    local name="$1"
-    local expected_text="$2"
-    assert_screen_text "$expected_text"
-    adb exec-out screencap -p > "$screenshots/$name.png"
-    test -s "$screenshots/$name.png"
-}
-
-tap() {
-    adb shell input tap "$1" "$2"
-    sleep 2
-}
-
-# Home: launch state and recent-game carousel.
+# The six captures follow the six supplied references in their fixed order.
 capture home Discover
-
-# Systems: exercise bottom-tab navigation and show the seeded system card.
-tap 242 777
+tap_and_wait 242 777 Systems
 capture systems Systems
-
-# Favorites: exercise tab navigation, then activate its Discover button to open Systems.
-tap 148 777
-capture favorites "No favorites yet"
-tap 195 517
-capture favorites-discover-navigation Systems
-
-# Settings: return Home, open the toolbar settings action, toggle Autosave, then scroll.
-tap 54 777
-tap 350 66
-sleep 2
+tap_and_wait 148 777 'No favorites yet'
+capture favorites 'No favorites yet'
+tap_and_wait 195 517 Systems
+tap_and_wait 54 777 Discover
+tap_and_wait 350 66 Settings
 capture settings Settings
-tap 334 408
-capture settings-toggle-interaction Settings
+tap_and_wait 334 408 Settings
+wait_for_text 'Autosave state'
 adb shell input swipe 195 690 195 414 500
-sleep 1
+wait_for_text 'HD mode quality'
 adb shell input swipe 195 690 195 414 500
-sleep 1
-adb shell input swipe 195 690 195 414 500
-sleep 5
-capture settings-scrolled "HD mode quality"
+wait_for_text 'HD mode quality'
+adb shell input swipe 195 690 195 387 500
+capture settings-scrolled 'HD mode quality'
+convert "$screenshots/home.png" -crop 137x35+28+49 +repage \
+    "$screenshots/junebug-logo-reference.png"
 
-# Build paired and pixel-difference views for direct visual review.
-for screen in home systems favorites settings settings-scrolled; do
-    case "$screen" in
-        settings-scrolled) reference_name="settings-scrolled-reference" ;;
-        *) reference_name="$screen-reference" ;;
-    esac
-    montage "$reference/$reference_name.png" "$screenshots/$screen.png" \
-        -tile 2x1 -geometry 390x844+8+0 "$comparisons/$screen-side-by-side.png"
-    compare -metric MAE "$reference/$reference_name.png" "$screenshots/$screen.png" \
-        "$comparisons/$screen-difference.png" 2> "$comparisons/$screen-mae.txt" || true
+# Compare the visible logo mark/wordmark crop from the supplied brand-board reference.
+convert "$reference/junebug-logo-reference.png" -crop 545x140+100+150 +repage \
+    -resize 137x35! "$temporary/junebug-logo-reference-crop.png"
+cp "$temporary/junebug-logo-reference-crop.png" \
+    "$reference/junebug-logo-reference-crop.png"
+
+comparison_screens=(home systems favorites settings settings-scrolled junebug-logo-reference)
+comparison_references=(home-reference systems-reference favorites-reference settings-reference settings-scrolled-reference junebug-logo-reference-crop)
+for index in "${!comparison_screens[@]}"; do
+    screen="${comparison_screens[$index]}"
+    reference_name="${comparison_references[$index]}"
+    screenshot="$screenshots/$screen.png"
+    reference_image="$reference/$reference_name.png"
+    montage "$reference_image" "$screenshot" -tile 2x1 -geometry +8+0 \
+        "$comparisons/$screen-side-by-side.png"
+    compare_status=0
+    compare -metric MAE "$reference_image" "$screenshot" \
+        "$comparisons/$screen-difference.png" 2> "$comparisons/$screen-mae.txt" || compare_status=$?
+    if (( compare_status > 1 )) || ! grep -Eq '^[0-9]+([.][0-9]+)? \([0-9]+([.][0-9]+)?\)$' \
+        "$comparisons/$screen-mae.txt"; then
+        echo "Unable to compare $screen with its reference" >&2
+        exit 1
+    fi
+    printf '%s: %s\n' "$screen" "$(cat "$comparisons/$screen-mae.txt")" \
+        | tee -a "$GITHUB_STEP_SUMMARY"
 done
 
-python3 - "$screenshots" <<'PY'
-from pathlib import Path
-import sys
+for png in "$output"/**/*.png; do
+    if [[ ! -s "$png" ]] || (( $(wc -c < "$png") < 10000 )); then
+        echo "Missing or under-10 KB PNG: $png" >&2
+        exit 1
+    fi
+    metadata="$(identify -regard-warnings -format '%m %w %h %k' "$png")"
+    read -r format width height colors <<< "$metadata"
+    if [[ "$format" != PNG || "$width" -lt 1 || "$height" -lt 1 || "$colors" -le 1 ]]; then
+        echo "Malformed or single-colour PNG: $png ($metadata)" >&2
+        exit 1
+    fi
+    echo "Validated $(basename "$png"): $width x $height, $colors colours"
+done
 
-directory = Path(sys.argv[1])
-expected = {
-    "home.png",
-    "systems.png",
-    "favorites.png",
-    "settings.png",
-    "settings-scrolled.png",
-}
-missing = sorted(name for name in expected if not (directory / name).is_file())
-blank = sorted(name for name in expected if (directory / name).stat().st_size < 1000)
-if missing or blank:
-    raise SystemExit(f"Missing emulator screenshots: {missing}; incomplete screenshots: {blank}")
-print("Captured all five required screen states:", ", ".join(sorted(expected)))
-PY
+echo 'All six ordered reference captures and comparison images are complete.' >> "$GITHUB_STEP_SUMMARY"
