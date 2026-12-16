@@ -68,7 +68,11 @@ class GamePadBindingActivity : JunebugActivity() {
                     throw e
                 } catch (e: Exception) {
                     Timber.e(e, "Failed to update controller binding")
-                    Toast.makeText(this@GamePadBindingActivity, R.string.gamepad_binding_update_failed, Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@GamePadBindingActivity,
+                        R.string.gamepad_binding_update_failed,
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
             }
         }

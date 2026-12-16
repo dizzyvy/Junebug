@@ -45,8 +45,7 @@ class CustomCoverManager(private val appContext: Context) {
     private fun coverFileForGame(
         gameId: Int,
         extension: String,
-    ): File =
-        File(getCoversDirectory(), "cover_${gameId}_${UUID.randomUUID()}.$extension")
+    ): File = File(getCoversDirectory(), "cover_${gameId}_${UUID.randomUUID()}.$extension")
 
     /**
      * Copies the image at [sourceUri] into private storage and returns the local

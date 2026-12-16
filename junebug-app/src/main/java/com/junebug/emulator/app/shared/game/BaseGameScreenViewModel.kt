@@ -11,6 +11,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.feature.game.GameService
 import com.junebug.emulator.app.mobile.feature.settings.SettingsManager
 import com.junebug.emulator.app.shared.game.viewmodel.GameViewModelInput
