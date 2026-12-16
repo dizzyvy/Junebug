@@ -76,7 +76,7 @@ fun FavoritesScreen(
                     Icon(
                         painter = painterResource(R.drawable.favorite_empty_heart),
                         contentDescription = null,
-                        tint = Color(0xFFDEF67C),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(width = 24.dp, height = 20.dp),
                     )
                 }
@@ -99,7 +99,7 @@ fun FavoritesScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors =
                         ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFDEF67C),
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color(0xFF182235),
                         ),
                     contentPadding = PaddingValues(0.dp),

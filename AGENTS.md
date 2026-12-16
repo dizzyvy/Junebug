@@ -76,11 +76,25 @@ When adding a library, first search `deps.kt` and existing module declarations f
 1. Read this file, then inspect the target module and neighboring implementations before editing. Use `rg --files <path>` to map a feature and `rg "Symbol|resource_name" <path>` to follow calls and resource usage.
 2. Trace behavior across UI, view model, domain abstraction, and platform/variant implementation instead of adding app-wide logic to a screen. For emulator work, trace system/core configuration through `GameLoader`, core updater and extension implementation, native module wiring, and relevant touch/controller mapping.
 3. For a mobile UI change, inspect the feature's screen, view model, navigation declarations, string resources, Compose theme, and any TV equivalent. Add routes to the existing route model and preserve back-stack/bottom-navigation behavior. For TV work, use the corresponding Leanback components and remote/controller navigation patterns.
-4. For Android configuration, inspect all relevant manifests, Gradle source sets/flavors, and `deps.kt`; avoid changing only one variant when a shared/flavor-specific counterpart exists.
-5. For persistence changes, inspect Room entities, DAOs, database version, migrations, and schema snapshots together. For core/native changes, inspect symlinks and module wiring without invoking a build.
-6. Make focused edits and update docs/resources in the same change when behavior or user-facing text changes. Preserve copyright headers, required licenses, and third-party attributions in `COPYING` and `THIRD_PARTY_NOTICES.md`.
-7. Review statically: `git diff --check`, `git status --short`, focused `rg` searches, and direct inspection of changed files. Do not run Gradle validation locally. Run relevant CI through GitHub Actions when authorized and report the exact workflow/run result.
+4. For existing mobile UI, extend the current route, screen, and shared Compose
+   components in place. Do not recreate or replace an existing screen from
+   scratch. Before editing, name the current screen file and the reusable
+   components you will use, then make the smallest scoped diff that addresses
+   the request.
 
+5. Treat files in `ui-reference-assets/` as visual references and regression
+   targets only. Never import, parse, or generate app UI from them. They are
+   not runtime or build inputs. When the cloud screenshot workflow is
+   authorized, compare the built screen against the reference and fix only the
+   measured delta.
+
+6. Do not replace a whole screen file when a focused change can achieve the
+   result. If a new component is genuinely required, explain why the existing
+   shared components cannot serve the need.
+7. For Android configuration, inspect all relevant manifests, Gradle source sets/flavors, and `deps.kt`; avoid changing only one variant when a shared/flavor-specific counterpart exists.
+8. For persistence changes, inspect Room entities, DAOs, database version, migrations, and schema snapshots together. For core/native changes, inspect symlinks and module wiring without invoking a build.
+9. Make focused edits and update docs/resources in the same change when behavior or user-facing text changes. Preserve copyright headers, required licenses, and third-party attributions in `COPYING` and `THIRD_PARTY_NOTICES.md`.
+10. Review statically: `git diff --check`, `git status --short`, focused `rg` searches, and direct inspection of changed files. Do not run Gradle validation locally. Run relevant CI through GitHub Actions when authorized and report the exact workflow/run result.
 The repository currently has no conventional `src/test` or `src/androidTest` suite directories. `baselineprofile` contains startup macrobenchmark/instrumentation sources. Do not claim automated unit coverage that is not present. The `Checkstyle` workflow runs only `ktlintCheck` in CI; it is a cloud check, not permission to run that command locally. The `Android APK` workflow is the current end-to-end Android assembly check.
 
 For failures, use the available CI logs and source/configuration to identify the failing stage. Check workflow setup/action versions, JDK/SDK setup, dependency resolution, Gradle configuration, native core symlink paths, variant selection, and artifact output path as appropriate. Never make a local build attempt to diagnose a CI build failure.
