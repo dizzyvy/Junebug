@@ -59,7 +59,7 @@ python3 "$workspace/.github/scripts/seed-junebug-ui-db.py" \
     "file://$device_files/cover-two.png"
 
 adb shell run-as "$package" rm -f databases/junebug databases/junebug-wal databases/junebug-shm
-adb shell run-as "$package" sh -c 'cat > databases/junebug' < "$database_copy"
+adb shell "run-as $package sh -c 'cat > databases/junebug'" < "$database_copy"
 adb shell am start -W -n "$package/$activity"
 sleep 5
 
