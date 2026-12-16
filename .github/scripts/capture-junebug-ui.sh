@@ -96,7 +96,7 @@ sleep 2
 capture settings
 tap 334 408
 capture settings-toggle-interaction
-adb shell input swipe 195 690 195 210 500
+adb shell input swipe 195 690 195 185 500
 sleep 5
 capture settings-scrolled
 
