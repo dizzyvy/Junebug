@@ -59,6 +59,20 @@ until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "
     sleep 1
 done
 
+adb shell input keyevent KEYCODE_HOME
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
+launcher_deadline=$((SECONDS + 120))
+until adb shell dumpsys activity activities | tr -d '\r' | \
+    grep -q 'mResumedActivity.*com.google.android.apps.nexuslauncher'; do
+    if (( SECONDS >= launcher_deadline )); then
+        echo 'Timed out waiting for Pixel Launcher to become the resumed home activity' >&2
+        exit 1
+    fi
+    sleep 1
+done
+echo 'Pixel Launcher is resumed; allowing the emulator UI to settle.'
+sleep 10
+
 adb shell wm size 390x844
 adb shell wm density 160
 adb shell settings put system font_scale 1.0
@@ -117,6 +131,11 @@ if not any(expected in text for text in texts):
 PY
         then
             return 0
+        fi
+        if grep -q "Pixel Launcher isn't responding" "$window_dump" 2>/dev/null; then
+            echo 'Closing a nonresponsive Pixel Launcher dialog before retrying the app UI.' >&2
+            adb shell am force-stop com.google.android.apps.nexuslauncher || true
+            adb shell input keyevent KEYCODE_BACK
         fi
         sleep 0.5
     done

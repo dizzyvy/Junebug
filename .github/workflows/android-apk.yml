@@ -331,6 +331,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Start ADB server before emulator boot
+        run: |
+          adb start-server
+          adb devices
+
       - name: Boot Pixel emulator, exercise screens, and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
