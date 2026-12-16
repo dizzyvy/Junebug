@@ -32,4 +32,5 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
     - name: Run ktlint tests
-      run: ./gradlew ktlintCheck
+      run: ./gradlew ktlintCheck --continue
+      env: { GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000" }

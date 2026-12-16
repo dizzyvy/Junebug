@@ -23,7 +23,6 @@ import java.util.UUID
  *   - Cleanup is trivial: delete the file when the game or the custom artwork is removed.
  */
 class CustomCoverManager(private val appContext: Context) {
-
     private val coverMutex = Mutex()
 
     /** Returns (and creates if necessary) the directory for custom covers. */
@@ -43,7 +42,10 @@ class CustomCoverManager(private val appContext: Context) {
     }
 
     /** Build a unique cover file path so a failed replacement leaves the previous cover intact. */
-    private fun coverFileForGame(gameId: Int, extension: String): File =
+    private fun coverFileForGame(
+        gameId: Int,
+        extension: String,
+    ): File =
         File(getCoversDirectory(), "cover_${gameId}_${UUID.randomUUID()}.$extension")
 
     /**
@@ -87,7 +89,10 @@ class CustomCoverManager(private val appContext: Context) {
         deleteCover(gameId)
     }
 
-    private suspend fun importCover(gameId: Int, sourceUri: Uri): String =
+    private suspend fun importCover(
+        gameId: Int,
+        sourceUri: Uri,
+    ): String =
         withContext(Dispatchers.IO) {
             val ext = extensionForUri(sourceUri)
             val destFile = coverFileForGame(gameId, ext)

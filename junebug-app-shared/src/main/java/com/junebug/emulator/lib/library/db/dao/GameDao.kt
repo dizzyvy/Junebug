@@ -83,13 +83,22 @@ interface GameDao {
     suspend fun update(game: Game)
 
     @Query("UPDATE games SET isFavorite = :isFavorite WHERE id = :gameId")
-    suspend fun updateFavorite(gameId: Int, isFavorite: Boolean)
+    suspend fun updateFavorite(
+        gameId: Int,
+        isFavorite: Boolean,
+    )
 
     @Query("UPDATE games SET customName = :customName WHERE id = :gameId")
-    suspend fun updateCustomName(gameId: Int, customName: String?)
+    suspend fun updateCustomName(
+        gameId: Int,
+        customName: String?,
+    )
 
     @Query("UPDATE games SET customCoverUri = :customCoverUri WHERE id = :gameId")
-    suspend fun updateCustomCoverUri(gameId: Int, customCoverUri: String?)
+    suspend fun updateCustomCoverUri(
+        gameId: Int,
+        customCoverUri: String?,
+    )
 
     @Update
     fun update(games: List<Game>)

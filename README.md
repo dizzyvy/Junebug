@@ -10,7 +10,9 @@ Atari 2600, Atari 7800, Atari Lynx, NES, SNES, Game Boy, Game Boy Color, Game Bo
 
 Android builds must run through GitHub Actions; do not build or package Junebug locally. The `Android APK` workflow builds the `freeBundleDebug` variant, which includes bundled emulator cores and the free app extensions. It runs for pushes and pull requests targeting `main`, and can also be started manually from the Actions tab.
 
-The workflow uploads `junebug-android-apk` from `junebug-app/build/outputs/apk/freeBundle/debug/junebug-app-free-bundle-debug.apk` and retains the artifact for 14 days. Download it from the successful workflow run’s **Artifacts** section. See [AGENTS.md](AGENTS.md) for the mandatory cloud-only build policy and CI details.
+The workflow uploads ABI-specific APK artifacts and the universal APK as `junebug-android-apk-universal`. Install the universal APK for broad device compatibility; install a matching ABI-specific artifact for a smaller download. Artifacts are retained for 14 days and are available from the successful workflow run’s **Artifacts** section.
+
+For stable signing across CI runs, add the repository secret `JUNEBUG_DEBUG_KEYSTORE_B64` with the base64-encoded debug keystore. Without it, GitHub Actions uses its default debug keystore. Release signing is enabled only when all four release secrets are set: `JUNEBUG_RELEASE_KEYSTORE_B64`, `JUNEBUG_RELEASE_STORE_PASSWORD`, `JUNEBUG_RELEASE_KEY_ALIAS`, and `JUNEBUG_RELEASE_KEY_PASSWORD`. Never commit keystores or passwords. See [AGENTS.md](AGENTS.md) for the mandatory cloud-only build policy and CI details.
 
 ## Licensing and upstream credits
 

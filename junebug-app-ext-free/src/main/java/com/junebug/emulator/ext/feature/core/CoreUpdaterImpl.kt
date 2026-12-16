@@ -134,7 +134,7 @@ class CoreUpdaterImpl(
             throw Exception(response.errorBody()?.string() ?: "Download error")
         }
 
-        response.body()?.byteStream()?.writeToFile(destFile)
+        response.body()?.writeToFile(destFile)
             ?: throw IOException("Core download response was empty")
     }
 

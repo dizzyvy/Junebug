@@ -18,4 +18,6 @@ project.properties
 local.properties
 release.jks
 debug.keystore
+keystore/
+*.jks
 .kotlin/sessions/

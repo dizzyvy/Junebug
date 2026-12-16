@@ -9,6 +9,32 @@ plugins {
 }
 
 android {
+    val releaseKeystoreBase64 = System.getenv("JUNEBUG_RELEASE_KEYSTORE_B64")
+    val releaseStorePassword = System.getenv("JUNEBUG_RELEASE_STORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("JUNEBUG_RELEASE_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("JUNEBUG_RELEASE_KEY_PASSWORD")
+    val hasReleaseSigning =
+        listOf(releaseKeystoreBase64, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+            .all { !it.isNullOrBlank() } && rootProject.file("keystore/junebug-release.keystore").isFile
+
+    signingConfigs {
+        getByName("debug") {
+            val stableDebugKeystore = rootProject.file("keystore/junebug-debug.keystore")
+            if (stableDebugKeystore.isFile) {
+                storeFile = stableDebugKeystore
+            }
+        }
+
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = rootProject.file("keystore/junebug-release.keystore")
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     defaultConfig {
         versionCode = 252
         versionName = "1.17.0" // Always remember to update Cores Tag!
@@ -89,6 +115,9 @@ android {
 
     buildTypes {
         getByName("release") {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")

@@ -25,7 +25,10 @@ interface DataFileDao {
     suspend fun deleteForGames(gameIds: List<Int>)
 
     @Transaction
-    suspend fun replaceForGames(gameIds: List<Int>, dataFiles: List<DataFile>) {
+    suspend fun replaceForGames(
+        gameIds: List<Int>,
+        dataFiles: List<DataFile>,
+    ) {
         if (gameIds.isEmpty()) return
 
         deleteForGames(gameIds)

@@ -31,8 +31,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Prepare signing keystores
+        env:
+          JUNEBUG_DEBUG_KEYSTORE_B64: ${{ secrets.JUNEBUG_DEBUG_KEYSTORE_B64 }}
+          JUNEBUG_RELEASE_KEYSTORE_B64: ${{ secrets.JUNEBUG_RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$JUNEBUG_DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_DEBUG_KEYSTORE_B64" | base64 --decode > keystore/junebug-debug.keystore
+          fi
+          if [ -n "$JUNEBUG_RELEASE_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_RELEASE_KEYSTORE_B64" | base64 --decode > keystore/junebug-release.keystore
+          fi
+
       - name: Build bundled debug APKs
         run: ./gradlew --no-daemon assembleFreeBundleDebug
+        env: { GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000" }
 
       - name: Prepare and verify ABI APK artifacts
         run: |
@@ -259,8 +276,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Prepare signing keystores
+        env:
+          JUNEBUG_DEBUG_KEYSTORE_B64: ${{ secrets.JUNEBUG_DEBUG_KEYSTORE_B64 }}
+          JUNEBUG_RELEASE_KEYSTORE_B64: ${{ secrets.JUNEBUG_RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$JUNEBUG_DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_DEBUG_KEYSTORE_B64" | base64 --decode > keystore/junebug-debug.keystore
+          fi
+          if [ -n "$JUNEBUG_RELEASE_KEYSTORE_B64" ]; then
+            mkdir -p keystore
+            umask 077
+            printf '%s' "$JUNEBUG_RELEASE_KEYSTORE_B64" | base64 --decode > keystore/junebug-release.keystore
+          fi
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Assemble Play bundled debug package with stacktrace
         run: ./gradlew --no-daemon assemblePlayBundleDebug --stacktrace
+        env: { GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000" }
