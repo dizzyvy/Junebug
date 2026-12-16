@@ -50,8 +50,8 @@ import com.junebug.emulator.lib.core.CoresSelection
 import com.junebug.emulator.lib.game.GameLoader
 import com.junebug.emulator.lib.injection.PerActivity
 import com.junebug.emulator.lib.injection.PerApp
-import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.JunebugLibrary
+import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.db.JunebugDatabase
 import com.junebug.emulator.lib.library.db.dao.GameSearchDao
 import com.junebug.emulator.lib.library.db.dao.Migrations
@@ -126,7 +126,6 @@ abstract class JunebugApplicationModule {
 
     @Module
     companion object {
-
         @Provides
         @PerApp
         @JvmStatic
@@ -339,8 +338,7 @@ abstract class JunebugApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
-        fun postGameHandler(junebugDatabase: JunebugDatabase) =
-            GameLaunchTaskHandler(ReviewManager(), junebugDatabase)
+        fun postGameHandler(junebugDatabase: JunebugDatabase) = GameLaunchTaskHandler(ReviewManager(), junebugDatabase)
 
         @Provides
         @PerApp

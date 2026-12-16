@@ -24,12 +24,12 @@ import com.junebug.emulator.common.kotlin.zipOnKeys
 import com.junebug.emulator.lib.controller.ControllerConfig
 import com.junebug.emulator.lib.library.GameSystem
 import com.junebug.emulator.lib.library.SystemCoreConfig
+import com.junebug.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.libretrodroid.Controller
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_LEFT
 import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_RIGHT
 import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_DPAD
-import com.junebug.touchinput.radial.sensors.TiltConfiguration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

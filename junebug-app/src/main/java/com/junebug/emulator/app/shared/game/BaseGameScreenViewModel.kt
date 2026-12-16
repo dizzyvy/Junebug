@@ -33,9 +33,9 @@ import com.junebug.emulator.lib.library.db.entity.Game
 import com.junebug.emulator.lib.saves.SavesManager
 import com.junebug.emulator.lib.saves.StatesManager
 import com.junebug.emulator.lib.saves.StatesPreviewManager
-import com.swordfish.libretrodroid.GLRetroView
 import com.junebug.touchinput.radial.sensors.TiltConfiguration
 import com.junebug.touchinput.radial.settings.TouchControllerSettingsManager
+import com.swordfish.libretrodroid.GLRetroView
 import gg.padkit.inputevents.InputEvent
 import gg.padkit.inputstate.InputState
 import kotlinx.coroutines.delay

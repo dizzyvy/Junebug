@@ -63,9 +63,9 @@ import com.junebug.emulator.lib.android.JunebugComponentActivity
 import com.junebug.emulator.lib.bios.BiosManager
 import com.junebug.emulator.lib.core.CoresSelection
 import com.junebug.emulator.lib.injection.PerActivity
-import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.MetaSystemID
 import com.junebug.emulator.lib.library.SystemID
+import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.db.JunebugDatabase
 import com.junebug.emulator.lib.library.db.entity.Game
 import com.junebug.emulator.lib.preferences.SharedPreferencesHelper

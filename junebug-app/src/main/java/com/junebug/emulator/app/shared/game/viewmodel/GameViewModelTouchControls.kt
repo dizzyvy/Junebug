@@ -11,13 +11,13 @@ import com.junebug.emulator.app.shared.settings.HapticFeedbackMode
 import com.junebug.emulator.common.coroutines.launchOnState
 import com.junebug.emulator.common.coroutines.safeCollect
 import com.junebug.emulator.lib.controller.ControllerConfig
+import com.junebug.touchinput.radial.layouts.shared.ComposeTouchLayouts
+import com.junebug.touchinput.radial.settings.TouchControllerID
+import com.junebug.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_LEFT
 import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_ANALOG_RIGHT
 import com.swordfish.libretrodroid.GLRetroView.Companion.MOTION_SOURCE_DPAD
-import com.junebug.touchinput.radial.layouts.shared.ComposeTouchLayouts
-import com.junebug.touchinput.radial.settings.TouchControllerID
-import com.junebug.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
