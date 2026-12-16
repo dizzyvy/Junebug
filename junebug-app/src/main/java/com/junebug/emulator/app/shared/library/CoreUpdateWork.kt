@@ -15,6 +15,7 @@ import com.junebug.emulator.lib.library.db.JunebugDatabase
 import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -57,8 +58,11 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
                     .toList()
 
             coreUpdater.downloadCores(applicationContext, cores)
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e, "Core update work failed with exception: ${e.message}")
+            return Result.retry()
         }
 
         return Result.success()

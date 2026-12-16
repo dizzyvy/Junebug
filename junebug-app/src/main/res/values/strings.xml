@@ -138,8 +138,10 @@
 
     <string name="game_toast_settings_button_using_gamepad">Gamepad detected. Access settings menu with %1$s.</string>
     <string name="game_toast_load_state_failed">Cannot load this state</string>
+    <string name="game_toast_save_failed">Could not save game progress</string>
     <string name="game_toast_quick_save_loaded">Quick loaded</string>
     <string name="game_toast_quick_save_saved">Quick saved</string>
+    <string name="game_interactor_custom_cover_failed">Could not update the game cover</string>
 
     <string name="empty_view_default">No Items</string>
 
@@ -192,6 +194,7 @@
     <string name="tv_home_section_settings">Settings</string>
 
     <string name="gamepad_binding_update_title">Associate \"RetroPad %1$s\"</string>
+    <string name="gamepad_binding_update_failed">Could not save controller binding. Please try again.</string>
     <string name="gamepad_binding_update_description">Press a button on your \"%1$s\"</string>
     <string name="shortcut_binding_update_title">Associate \"Shortcut %1$s\"</string>
     <string name="shortcut_binding_update_description">Press the first, then second button to bind a combo on your \"%1$s\"</string>

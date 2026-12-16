@@ -14,6 +14,7 @@ import com.junebug.emulator.lib.saves.SavesManager
 import com.junebug.emulator.lib.saves.StatesManager
 import com.junebug.emulator.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.GLRetroView
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -40,11 +41,22 @@ class GameViewModelSaves(
     )
 
     suspend fun saveSlot(index: Int) {
-        getCurrentSaveState()?.let {
-            statesManager.setSlotSave(game, it, systemCoreConfig.coreID, index)
-            runCatching {
-                takeScreenshotPreview(index)
+        try {
+            getCurrentSaveState()?.let {
+                statesManager.setSlotSave(game, it, systemCoreConfig.coreID, index)
+                try {
+                    takeScreenshotPreview(index)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.w(e, "Could not save preview for state slot $index")
+                }
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to save state slot $index for game ${game.id}")
+            sideEffects.showToast(appContext.getString(R.string.game_toast_save_failed))
         }
     }
 
@@ -60,7 +72,9 @@ class GameViewModelSaves(
                     sideEffects.showToast(appContext.getString(R.string.game_toast_load_state_failed))
                 }
             }
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             val errorMessageId =
                 when (e) {
                     is IncompatibleStateException -> R.string.error_message_incompatible_state
@@ -99,7 +113,9 @@ class GameViewModelSaves(
         try {
             retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
             restoreQuickSave(saveState)
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e, "Error while loading auto-save")
         }
     }

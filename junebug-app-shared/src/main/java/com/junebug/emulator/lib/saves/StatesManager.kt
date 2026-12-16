@@ -90,7 +90,7 @@ class StatesManager(private val directoriesManager: DirectoriesManager) {
             } else {
                 null
             }
-        }.getOrNull()
+        }.getOrThrow()
     }
 
     private suspend fun setSaveState(
@@ -101,7 +101,7 @@ class StatesManager(private val directoriesManager: DirectoriesManager) {
         runCatchingWithRetry(FILE_ACCESS_RETRIES) {
             writeStateToDisk(fileName, coreName, saveState.state)
             writeMetadataToDisk(fileName, coreName, saveState.metadata)
-        }
+        }.getOrThrow()
     }
 
     private fun writeMetadataToDisk(

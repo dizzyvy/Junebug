@@ -848,6 +848,7 @@ data class GameSystem(
                                     0 to arrayListOf(ControllerConfigs.PSP),
                                 ),
                             supportsLibretroVFS = true,
+                            supportedOnlyArchitectures = setOf("arm64-v8a", "armeabi-v7a", "x86"),
                         ),
                     ),
                     uniqueExtensions = listOf(),

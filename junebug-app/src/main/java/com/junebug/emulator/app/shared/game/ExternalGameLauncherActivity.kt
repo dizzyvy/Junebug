@@ -19,8 +19,8 @@ import com.junebug.emulator.common.coroutines.safeLaunch
 import com.junebug.emulator.common.longAnimationDuration
 import com.junebug.emulator.lib.core.CoresSelection
 import com.junebug.emulator.lib.library.db.JunebugDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,7 +62,9 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
                 loadingState.value = true
                 try {
                     loadGame(gameId)
-                } catch (e: Throwable) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     displayErrorMessage()
                 }
                 loadingState.value = false
@@ -129,7 +131,7 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
             BaseGameActivity.REQUEST_PLAY_GAME -> {
                 val isLeanback = data?.extras?.getBoolean(BaseGameActivity.PLAY_GAME_RESULT_LEANBACK) == true
 
-                GlobalScope.safeLaunch {
+                lifecycleScope.safeLaunch {
                     if (isLeanback) {
                         ChannelUpdateWork.enqueue(applicationContext)
                     }

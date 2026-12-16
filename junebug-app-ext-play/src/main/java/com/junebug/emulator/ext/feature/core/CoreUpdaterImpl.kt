@@ -15,6 +15,7 @@ import com.junebug.emulator.lib.core.CoreUpdater
 import com.junebug.emulator.lib.library.CoreID
 import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.storage.DirectoriesManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
@@ -41,7 +42,9 @@ class CoreUpdaterImpl(
 
         try {
             cancelPendingInstalls(installManager, installSession)
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             log("Error while canceling pending installs: ${e.message}")
         }
 
@@ -53,19 +56,19 @@ class CoreUpdaterImpl(
         coreIDs: List<CoreID>,
         context: Context,
     ): Int? {
-        val installSession = requestCoresInstall(installManager, coreIDs) ?: return null
-
-        try {
+        val installSession = requestCoresInstall(installManager, coreIDs)
+        if (installSession != null) {
             waitForCompletion(installSession, installManager)
-        } catch (e: Throwable) {
-            log("Error while waiting for core install: ${e.message}")
+            val missingModules =
+                coreIDs
+                    .map { computePlayModuleName(it) }
+                    .filter { it !in installManager.installedModules }
+            if (missingModules.isNotEmpty()) {
+                throw IllegalStateException("Core modules were not installed: $missingModules")
+            }
         }
 
-        try {
-            installAssets(context, coreIDs)
-        } catch (e: Throwable) {
-            log("Error while installing assets: ${e.message}")
-        }
+        installAssets(context, coreIDs)
 
         return installSession
     }
@@ -80,7 +83,7 @@ class CoreUpdaterImpl(
             .filter { it.sessionId() == sessionId }
             .onEach { log("Session status for id $sessionId updated to $it") }
             .takeWhile { !it.hasTerminalStatus }
-            .catch { log("Error while waitingForCompletion $it") }
+            .catch { throw it }
             .onCompletion { log("Terminating waitingForCompletion for session: $sessionId") }
             .collect()
     }
@@ -105,7 +108,7 @@ class CoreUpdaterImpl(
                 installManager.requestInstall(modulesToInstall)
             }
 
-        return result.getOrNull()
+        return result.getOrThrow()
     }
 
     private suspend fun installAssets(
@@ -145,7 +148,9 @@ class CoreUpdaterImpl(
     ) {
         try {
             installManager.requestCancelInstall(sessionId)
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             log("Failed to cancel pending install for session: $sessionId")
         }
         log("Terminated cancel for session: $sessionId")

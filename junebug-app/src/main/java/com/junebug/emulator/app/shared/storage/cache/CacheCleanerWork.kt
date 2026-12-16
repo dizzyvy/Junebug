@@ -16,6 +16,7 @@ import com.junebug.emulator.lib.storage.cache.CacheCleaner
 import dagger.Binds
 import dagger.android.AndroidInjector
 import dagger.multibindings.IntoMap
+import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -31,8 +32,11 @@ class CacheCleanerWork(
 
         try {
             performCleaning()
-        } catch (e: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e, "Error while clearing cache")
+            return Result.retry()
         }
 
         return Result.success()

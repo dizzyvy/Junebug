@@ -20,6 +20,19 @@ class GameSearchDao(private val internalDao: Internal) {
 
     object MIGRATION : Migration(7, 8) {
         override fun migrate(database: SupportSQLiteDatabase) {
+            var hasCustomName = false
+            database.query("PRAGMA table_info(`games`)").use { cursor ->
+                val nameColumn = cursor.getColumnIndexOrThrow("name")
+                while (cursor.moveToNext()) {
+                    if (cursor.getString(nameColumn) == "customName") {
+                        hasCustomName = true
+                        break
+                    }
+                }
+            }
+            val indexedTitle = if (hasCustomName) "COALESCE(new.customName, new.title)" else "new.title"
+            val existingTitle = if (hasCustomName) "COALESCE(customName, title)" else "title"
+
             database.execSQL(
                 """
                 CREATE VIRTUAL TABLE fts_games USING FTS4(
@@ -45,21 +58,21 @@ class GameSearchDao(private val internalDao: Internal) {
             database.execSQL(
                 """
                 CREATE TRIGGER games_au AFTER UPDATE ON games BEGIN
-                  INSERT INTO fts_games(docid, title) VALUES(new.id, COALESCE(new.customName, new.title));
+                  INSERT INTO fts_games(docid, title) VALUES(new.id, $indexedTitle);
                 END;
-                """,
+                """.trimIndent(),
             )
             database.execSQL(
                 """
                 CREATE TRIGGER games_ai AFTER INSERT ON games BEGIN
-                  INSERT INTO fts_games(docid, title) VALUES(new.id, COALESCE(new.customName, new.title));
+                  INSERT INTO fts_games(docid, title) VALUES(new.id, $indexedTitle);
                 END;
-                """,
+                """.trimIndent(),
             )
             database.execSQL(
                 """
-                INSERT INTO fts_games(docid, title) SELECT id, COALESCE(customName, title) FROM games;
-                """,
+                INSERT INTO fts_games(docid, title) SELECT id, $existingTitle FROM games;
+                """.trimIndent(),
             )
         }
     }

@@ -16,6 +16,15 @@ android {
     }
     flavorDimensions += listOf("opensource", "cores")
 
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     if (usePlayDynamicFeatures()) {
         println("Building Google Play version. Bundling dynamic features.")
         dynamicFeatures.addAll(
@@ -81,6 +90,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
             resValue("string", "junebug_name", "Junebug")
         }

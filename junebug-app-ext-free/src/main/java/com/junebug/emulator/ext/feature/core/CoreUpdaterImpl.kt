@@ -22,10 +22,11 @@ package com.junebug.emulator.ext.feature.core
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
-import android.os.Build
 import com.junebug.emulator.common.files.safeDelete
 import com.junebug.emulator.common.kotlin.writeToFile
 import com.junebug.emulator.lib.core.CoreUpdater
+import com.junebug.emulator.lib.game.currentProcessAbi
+import com.junebug.emulator.lib.game.isElfForCurrentProcess
 import com.junebug.emulator.lib.library.CoreID
 import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.storage.DirectoriesManager
@@ -37,6 +38,8 @@ import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import timber.log.Timber
 import java.io.File
+import java.io.IOException
+import java.util.UUID
 
 class CoreUpdaterImpl(
     private val directoriesManager: DirectoriesManager,
@@ -89,9 +92,10 @@ class CoreUpdaterImpl(
         val libFileName = coreID.libretroFileName
         val destFile = File(coresDirectory, libFileName)
 
-        if (destFile.exists()) {
+        if (destFile.isElfForCurrentProcess()) {
             return destFile
         }
+        destFile.safeDelete()
 
         runCatching {
             deleteOutdatedCores(mainCoresDirectory, CORES_VERSION)
@@ -100,16 +104,22 @@ class CoreUpdaterImpl(
         val uri =
             baseUri.buildUpon()
                 .appendEncodedPath("raw/$CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
-                .appendPath(Build.SUPPORTED_ABIS.first())
+                .appendPath(currentProcessAbi() ?: throw IllegalStateException("No ABI for current process"))
                 .appendPath(libFileName)
                 .build()
 
+        val temporaryFile = File(coresDirectory, "$libFileName.${UUID.randomUUID()}.download")
         try {
-            downloadFile(uri, destFile)
+            downloadFile(uri, temporaryFile)
+            if (!temporaryFile.isElfForCurrentProcess()) {
+                throw IOException("Downloaded core $coreID is not a complete ELF for the current process ABI")
+            }
+            if (!temporaryFile.renameTo(destFile) && !destFile.isElfForCurrentProcess()) {
+                throw IOException("Could not install downloaded core $coreID")
+            }
             return destFile
-        } catch (e: Throwable) {
-            destFile.safeDelete()
-            throw e
+        } finally {
+            temporaryFile.safeDelete()
         }
     }
 
@@ -124,7 +134,8 @@ class CoreUpdaterImpl(
             throw Exception(response.errorBody()?.string() ?: "Download error")
         }
 
-        response.body()?.writeToFile(destFile)
+        response.body()?.byteStream()?.writeToFile(destFile)
+            ?: throw IOException("Core download response was empty")
     }
 
     private suspend fun findBundledLibrary(
@@ -134,7 +145,7 @@ class CoreUpdaterImpl(
         withContext(Dispatchers.IO) {
             File(context.applicationInfo.nativeLibraryDir)
                 .walkBottomUp()
-                .firstOrNull { it.name == coreID.libretroFileName }
+                .firstOrNull { it.name == coreID.libretroFileName && it.isElfForCurrentProcess() }
         }
 
     private fun deleteOutdatedCores(
