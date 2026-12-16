@@ -191,7 +191,7 @@ private fun HomeRow(
                 Modifier
                     .fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(13.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
         ) {
             items(games.size, key = { games[it].id }) { index ->
                 val game = games[index]

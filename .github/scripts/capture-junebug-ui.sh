@@ -126,6 +126,8 @@ capture settings-toggle-interaction Settings
 adb shell input swipe 195 690 195 414 500
 sleep 1
 adb shell input swipe 195 690 195 414 500
+sleep 1
+adb shell input swipe 195 690 195 414 500
 sleep 5
 capture settings-scrolled "HD mode quality"
 
