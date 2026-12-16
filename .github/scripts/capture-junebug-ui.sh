@@ -64,9 +64,36 @@ adb shell run-as "$package" rm -f databases/junebug databases/junebug-wal databa
 adb shell "run-as $package sh -c 'cat > databases/junebug'" < "$database_copy"
 adb shell am start -W -n "$package/$activity"
 sleep 5
+adb shell input keyevent KEYCODE_BACK
+sleep 1
+adb shell am start -W -n "$package/$activity"
+sleep 3
+
+assert_screen_text() {
+    local expected="$1"
+    local ui_dump="$temporary/junebug-ui-window.xml"
+    adb shell uiautomator dump /sdcard/junebug-ui-window.xml >/dev/null 2>&1
+    adb exec-out cat /sdcard/junebug-ui-window.xml > "$ui_dump"
+    python3 - "$expected" "$ui_dump" <<'PY'
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+expected = sys.argv[1]
+root = ET.parse(Path(sys.argv[2])).getroot()
+visible_text = [node.get("text", "") for node in root.iter()]
+if any("Pixel Launcher" in value for value in visible_text):
+    raise SystemExit("Pixel Launcher overlay is covering the Junebug screen")
+if not any(expected in value for value in visible_text):
+    raise SystemExit(f"Expected {expected!r} in visible UI, found: {visible_text}")
+print(f"Verified visible screen text: {expected}")
+PY
+}
 
 capture() {
     local name="$1"
+    local expected_text="$2"
+    assert_screen_text "$expected_text"
     adb exec-out screencap -p > "$screenshots/$name.png"
     test -s "$screenshots/$name.png"
 }
@@ -77,28 +104,28 @@ tap() {
 }
 
 # Home: launch state and recent-game carousel.
-capture home
+capture home Discover
 
 # Systems: exercise bottom-tab navigation and show the seeded system card.
 tap 242 777
-capture systems
+capture systems Systems
 
 # Favorites: exercise tab navigation, then activate its Discover button to open Systems.
 tap 148 777
-capture favorites
+capture favorites "No favorites yet"
 tap 195 517
-capture favorites-discover-navigation
+capture favorites-discover-navigation Systems
 
 # Settings: return Home, open the toolbar settings action, toggle Autosave, then scroll.
 tap 54 777
 tap 350 66
 sleep 2
-capture settings
+capture settings Settings
 tap 334 408
-capture settings-toggle-interaction
+capture settings-toggle-interaction Settings
 adb shell input swipe 195 733 195 185 500
 sleep 5
-capture settings-scrolled
+capture settings-scrolled "HD mode quality"
 
 # Build paired and pixel-difference views for direct visual review.
 for screen in home systems favorites settings settings-scrolled; do
