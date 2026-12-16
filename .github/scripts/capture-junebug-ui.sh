@@ -108,7 +108,7 @@ import xml.etree.ElementTree as ET
 
 expected = sys.argv[1]
 root = ET.parse(Path(sys.argv[2])).getroot()
-texts = [node.get("text", "") for node in root.iter()]
+texts = [node.get("text", "") or node.get("content-desc", "") for node in root.iter()]
 if any("Pixel Launcher" in text for text in texts):
     raise SystemExit(1)
 if not any(expected in text for text in texts):
@@ -184,14 +184,12 @@ adb shell input swipe 195 690 195 414 500
 wait_for_text 'HD mode quality'
 adb shell input swipe 195 690 195 387 500
 capture settings-scrolled 'HD mode quality'
-convert "$screenshots/home.png" -crop 137x35+28+49 +repage \
-    "$screenshots/junebug-logo-reference.png"
+adb shell am start -W -n "$package/com.junebug.emulator.app.debug.DesignAssetPreviewActivity"
+capture junebug-logo-reference 'Junebug logo'
 
 # Compare the visible logo mark/wordmark crop from the supplied brand-board reference.
 convert "$reference/junebug-logo-reference.png" -crop 545x140+100+150 +repage \
-    -resize 137x35! "$temporary/junebug-logo-reference-crop.png"
-cp "$temporary/junebug-logo-reference-crop.png" \
-    "$reference/junebug-logo-reference-crop.png"
+    -resize 330x78! "$temporary/junebug-logo-reference-crop.png"
 
 comparison_screens=(home systems favorites settings settings-scrolled junebug-logo-reference)
 comparison_references=(home-reference systems-reference favorites-reference settings-reference settings-scrolled-reference junebug-logo-reference-crop)
@@ -199,11 +197,20 @@ for index in "${!comparison_screens[@]}"; do
     screen="${comparison_screens[$index]}"
     reference_name="${comparison_references[$index]}"
     screenshot="$screenshots/$screen.png"
-    reference_image="$reference/$reference_name.png"
-    montage "$reference_image" "$screenshot" -tile 2x1 -geometry +8+0 \
+    if [[ "$screen" == "junebug-logo-reference" ]]; then
+        reference_image="$temporary/junebug-logo-reference-crop.png"
+        screenshot_image="$temporary/junebug-logo-capture-crop.png"
+        convert "$screenshot" -crop 330x78+30+383 +repage "$screenshot_image"
+    else
+        reference_image="$reference/$reference_name.png"
+        screenshot_image="$screenshot"
+    fi
+    montage "$reference_image" "$screenshot_image" -tile 2x1 -geometry +8+0 \
+        -define png:compression-level=0 \
         "$comparisons/$screen-side-by-side.png"
     compare_status=0
-    compare -metric MAE "$reference_image" "$screenshot" \
+    compare -metric MAE "$reference_image" "$screenshot_image" \
+        -define png:compression-level=0 \
         "$comparisons/$screen-difference.png" 2> "$comparisons/$screen-mae.txt" || compare_status=$?
     if (( compare_status > 1 )) || ! grep -Eq '^[0-9]+([.][0-9]+)? \([0-9]+([.][0-9]+)?\)$' \
         "$comparisons/$screen-mae.txt"; then
