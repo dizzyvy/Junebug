@@ -57,12 +57,12 @@ fun FavoritesScreen(
                 label = stringResource(R.string.junebug_favorites_kicker),
                 title = stringResource(R.string.favorites),
                 subtitle = stringResource(R.string.junebug_favorites_subtitle),
-                topPadding = 26.dp,
-                titleTopPadding = 9.dp,
+                topPadding = 29.dp,
+                titleTopPadding = 10.dp,
                 modifier = Modifier.align(Alignment.TopStart),
             )
             Column(
-                modifier = Modifier.padding(top = 3.dp),
+                modifier = Modifier.padding(top = 25.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(

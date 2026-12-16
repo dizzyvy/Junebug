@@ -94,7 +94,7 @@ fun JunebugTopAppBar(
     val topBarColor = Color(0xFF182235)
 
     TopAppBar(
-        modifier = Modifier,
+        modifier = Modifier.padding(top = 7.dp),
         title = {
             if (route == MainRoute.SEARCH) {
                 JunebugSearchView(
@@ -105,7 +105,7 @@ fun JunebugTopAppBar(
                 Image(
                     painter = painterResource(R.drawable.junebug_brand_header),
                     contentDescription = stringResource(R.string.junebug_name),
-                    modifier = Modifier.offset(x = 4.dp, y = (-5).dp).width(137.dp).height(33.dp),
+                    modifier = Modifier.offset(x = 4.dp, y = (-2).dp).width(137.dp).height(33.dp),
                     contentScale = ContentScale.FillBounds,
                 )
             }

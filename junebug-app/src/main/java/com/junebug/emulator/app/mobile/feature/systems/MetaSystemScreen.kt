@@ -44,7 +44,7 @@ private fun MetaSystemsScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 15.dp, bottom = 16.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
@@ -58,13 +58,13 @@ private fun MetaSystemsScreen(
                         if (metaSystems.size == 1) "" else "S",
                     ),
                 topPadding = 0.dp,
-                titleTopPadding = 17.dp,
+                titleTopPadding = 20.dp,
             )
         }
         items(metaSystems.size, key = { metaSystems[it].metaSystem }) { index ->
             val system = metaSystems[index]
             JunebugSystemCard(
-                modifier = Modifier.padding(top = 17.dp).animateItem(),
+                modifier = Modifier.padding(top = 15.dp).animateItem(),
                 system = system,
                 onClick = { onSystemClicked(system) },
             )

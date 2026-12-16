@@ -63,7 +63,7 @@ fun SettingsScreen(
         JunebugPageHeader(
             label = stringResource(R.string.junebug_settings_kicker),
             title = stringResource(R.string.title_settings),
-            topPadding = 9.dp,
+            topPadding = 12.dp,
             titleTopPadding = 6.dp,
         )
         Column(
