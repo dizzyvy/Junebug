@@ -107,6 +107,11 @@ private fun JunebugNavigationBar(
                 }
             }
         }
-        Spacer(modifier = Modifier.windowInsetsBottomHeight(androidx.compose.foundation.layout.WindowInsets.navigationBars))
+        Spacer(
+            modifier =
+                Modifier.windowInsetsBottomHeight(
+                    androidx.compose.foundation.layout.WindowInsets.navigationBars,
+                ),
+        )
     }
 }
