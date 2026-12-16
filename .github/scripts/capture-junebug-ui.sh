@@ -10,7 +10,7 @@ output="$workspace/ui-verification"
 reference="$output/references"
 screenshots="$output/emulator"
 comparisons="$output/comparisons"
-device_files="/storage/emulated/0/Android/data/$package/files/ui-reference"
+device_files="/data/user/0/$package/files/ui-reference"
 database_copy="$temporary/junebug-ui.db"
 
 mkdir -p "$reference" "$screenshots" "$comparisons" "$temporary/ui-cover"
@@ -49,9 +49,9 @@ fi
 
 adb push "$temporary/ui-cover/cover-one.png" /sdcard/junebug-ui-cover-one.png
 adb push "$temporary/ui-cover/cover-two.png" /sdcard/junebug-ui-cover-two.png
-adb shell run-as "$package" mkdir -p "$device_files"
-adb shell run-as "$package" cp /sdcard/junebug-ui-cover-one.png "$device_files/cover-one.png"
-adb shell run-as "$package" cp /sdcard/junebug-ui-cover-two.png "$device_files/cover-two.png"
+adb shell run-as "$package" mkdir -p files/ui-reference
+adb shell run-as "$package" cp /sdcard/junebug-ui-cover-one.png files/ui-reference/cover-one.png
+adb shell run-as "$package" cp /sdcard/junebug-ui-cover-two.png files/ui-reference/cover-two.png
 
 python3 "$workspace/.github/scripts/seed-junebug-ui-db.py" \
     "$database_copy" \
