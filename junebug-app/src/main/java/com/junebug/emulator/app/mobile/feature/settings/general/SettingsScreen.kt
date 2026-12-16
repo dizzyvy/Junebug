@@ -63,7 +63,8 @@ fun SettingsScreen(
         JunebugPageHeader(
             label = stringResource(R.string.junebug_settings_kicker),
             title = stringResource(R.string.title_settings),
-            topPadding = 11.dp,
+            topPadding = 9.dp,
+            titleTopPadding = 6.dp,
         )
         Column(
             modifier =
@@ -71,7 +72,7 @@ fun SettingsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 4.dp, end = 4.dp, top = 23.dp, bottom = 16.dp),
+                    .padding(start = 4.dp, end = 4.dp, top = 19.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             RomsSettings(

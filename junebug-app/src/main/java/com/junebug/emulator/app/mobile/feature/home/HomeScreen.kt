@@ -138,8 +138,8 @@ private fun HomeScreen(
             title = stringResource(R.string.discover),
             subtitle = stringResource(R.string.junebug_home_subtitle),
             count = "%02d GAMES".format(state.recentGames.size),
-            topPadding = 9.dp,
-            titleTopPadding = 10.dp,
+            topPadding = 5.dp,
+            titleTopPadding = 12.dp,
         )
         HomeRow(
             stringResource(id = R.string.recent),

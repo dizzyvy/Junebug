@@ -94,7 +94,7 @@ fun JunebugTopAppBar(
     val topBarColor = Color(0xFF182235)
 
     TopAppBar(
-        modifier = Modifier.padding(top = 10.dp),
+        modifier = Modifier,
         title = {
             if (route == MainRoute.SEARCH) {
                 JunebugSearchView(
@@ -105,7 +105,7 @@ fun JunebugTopAppBar(
                 Image(
                     painter = painterResource(R.drawable.junebug_brand_header),
                     contentDescription = stringResource(R.string.junebug_name),
-                    modifier = Modifier.offset(x = (-8).dp).width(137.dp).height(33.dp),
+                    modifier = Modifier.offset(x = 4.dp, y = (-5).dp).width(137.dp).height(33.dp),
                     contentScale = ContentScale.FillBounds,
                 )
             }
@@ -156,6 +156,7 @@ fun JunebugTopBarActions(
 ) {
     Row {
         IconButton(
+            modifier = Modifier.offset(x = (-13).dp),
             onClick = { onHelpPressed() },
         ) {
             Icon(
@@ -165,6 +166,7 @@ fun JunebugTopBarActions(
         }
         if (saveSyncEnabled) {
             IconButton(
+                modifier = Modifier.offset(x = (-13).dp),
                 onClick = { SaveSyncWork.enqueueManualWork(context.applicationContext) },
                 enabled = !operationsInProgress,
             ) {
@@ -176,6 +178,7 @@ fun JunebugTopBarActions(
         }
         if (route.showBottomNavigation) {
             IconButton(
+                modifier = Modifier.offset(x = (-13).dp),
                 onClick = { navController.navigate(MainRoute.SETTINGS.route) },
             ) {
                 Icon(
