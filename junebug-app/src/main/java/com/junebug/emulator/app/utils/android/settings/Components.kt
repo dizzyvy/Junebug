@@ -1,31 +1,44 @@
 package com.junebug.emulator.app.utils.android.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ListItemColors
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.alorma.compose.settings.storage.base.SettingValueState
-import com.alorma.compose.settings.ui.SettingsMenuLink
-import com.alorma.compose.settings.ui.SettingsSlider
-import com.alorma.compose.settings.ui.SettingsSwitch
+import com.junebug.emulator.R
 import kotlin.math.roundToInt
 
 @Composable
@@ -54,18 +67,40 @@ fun JunebugSettingsSwitch(
     subtitle: @Composable (() -> Unit)? = null,
     onCheckedChange: (Boolean) -> Unit = {},
 ) {
-    SettingsSwitch(
-        enabled = enabled,
-        state = state.value,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        onCheckedChange = {
-            state.value = it
-            onCheckedChange(it)
-        },
-        colors = junebugSettingsColor(enabled),
-    )
+    val toggle: () -> Unit = {
+        if (enabled) {
+            state.value = !state.value
+            onCheckedChange(state.value)
+        }
+    }
+
+    JunebugSettingsRow(enabled = enabled, onClick = toggle, showDivider = true) {
+        if (icon != null) {
+            icon()
+            Spacer(modifier = Modifier.size(12.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            ProvideTextStyle(settingsTitleStyle(enabled)) { title() }
+            if (subtitle != null) {
+                ProvideTextStyle(settingsSubtitleStyle(enabled)) { subtitle() }
+            }
+        }
+        Switch(
+            checked = state.value,
+            onCheckedChange = { toggle() },
+            enabled = enabled,
+            modifier = Modifier.graphicsLayer(scaleX = 0.82f, scaleY = 0.82f),
+            colors =
+                SwitchDefaults.colors(
+                    checkedThumbColor = Color(0xFF182235),
+                    checkedTrackColor = Color(0xFFDEF67C),
+                    checkedBorderColor = Color(0xFFDEF67C),
+                    uncheckedThumbColor = Color(0xFF7F8DA3),
+                    uncheckedTrackColor = Color(0xFF182235),
+                    uncheckedBorderColor = Color(0xFF52617A),
+                ),
+        )
+    }
 }
 
 @Composable
@@ -75,17 +110,45 @@ fun JunebugSettingsMenuLink(
     title: @Composable () -> Unit,
     subtitle: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
+    trailingValue: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    SettingsMenuLink(
+    JunebugSettingsRow(
         enabled = enabled,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        action = action,
         onClick = onClick,
-        colors = junebugSettingsColor(enabled),
-    )
+        showDivider = true,
+    ) {
+        if (icon != null) {
+            icon()
+            Spacer(modifier = Modifier.size(12.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            ProvideTextStyle(settingsTitleStyle(enabled)) { title() }
+            if (subtitle != null) {
+                ProvideTextStyle(settingsSubtitleStyle(enabled)) { subtitle() }
+            }
+        }
+        when {
+            action != null -> action()
+            trailingValue != null -> {
+                ProvideTextStyle(settingsValueStyle()) { trailingValue() }
+                Spacer(modifier = Modifier.size(8.dp))
+                Icon(
+                    painter = painterResource(R.drawable.arrow_right_reference),
+                    contentDescription = null,
+                    tint = Color(0xFFAFB9CA),
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+            else ->
+                Icon(
+                    painter = painterResource(R.drawable.arrow_right_reference),
+                    contentDescription = null,
+                    tint = Color(0xFFAFB9CA),
+                    modifier = Modifier.size(12.dp),
+                )
+        }
+    }
 }
 
 @Composable
@@ -137,6 +200,66 @@ fun JunebugCardSettingsGroup(
 }
 
 @Composable
+private fun JunebugSettingsRow(
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null,
+    showDivider: Boolean = false,
+    verticalPadding: Dp = 14.dp,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(
+                    if (onClick != null) {
+                        Modifier.clickable(enabled = enabled, onClick = onClick)
+                    } else {
+                        Modifier
+                    },
+                ).then(
+                    if (showDivider) {
+                        Modifier.drawBehind {
+                            drawLine(
+                                color = Color(0xFF34425B),
+                                start = Offset(0f, size.height),
+                                end = Offset(size.width, size.height),
+                                strokeWidth = 1.dp.toPx(),
+                            )
+                        }
+                    } else {
+                        Modifier
+                    },
+                ).padding(horizontal = 14.dp, vertical = verticalPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+private fun settingsTitleStyle(enabled: Boolean = true) =
+    MaterialTheme.typography.bodyMedium.copy(
+        color = Color(0xFFF4F6FA).copy(alpha = if (enabled) 1f else 0.45f),
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.Medium,
+    )
+
+private fun settingsSubtitleStyle(enabled: Boolean = true) =
+    MaterialTheme.typography.bodySmall.copy(
+        color = Color(0xFFAFB9CA).copy(alpha = if (enabled) 1f else 0.45f),
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+    )
+
+private fun settingsValueStyle() =
+    MaterialTheme.typography.bodySmall.copy(
+        color = Color(0xFFAFB9CA),
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+    )
+
+@Composable
 fun JunebugSettingsSlider(
     modifier: Modifier = Modifier,
     state: SettingValueState<Int>,
@@ -146,56 +269,50 @@ fun JunebugSettingsSlider(
     title: @Composable () -> Unit,
     subtitle: @Composable () -> Unit = { },
 ) {
-    val defaultColors = ListItemDefaults.colors()
-    val disabledColors =
-        ListItemDefaults.colors(
-            headlineColor = defaultColors.disabledHeadlineColor,
-            leadingIconColor = defaultColors.disabledLeadingIconColor,
-            trailingIconColor = defaultColors.disabledTrailingIconColor,
-            supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
-        )
-
-    SettingsSlider(
+    JunebugSettingsRow(
         modifier = modifier,
-        steps = steps,
-        value = state.value.toFloat(),
-        onValueChange = { state.value = it.roundToInt() },
-        valueRange = valueRange,
-        title = title,
-        subtitle = subtitle,
         enabled = enabled,
-        colors = if (enabled) defaultColors else disabledColors,
-    )
+        showDivider = true,
+        verticalPadding = 10.dp,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            ProvideTextStyle(settingsTitleStyle(enabled)) { title() }
+            ProvideTextStyle(settingsSubtitleStyle(enabled)) { subtitle() }
+            Slider(
+                value = state.value.toFloat(),
+                onValueChange = { state.value = it.roundToInt() },
+                valueRange = valueRange,
+                steps = steps,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth().padding(top = 1.dp),
+                colors =
+                    SliderDefaults.colors(
+                        thumbColor = Color(0xFF7F8DA3),
+                        activeTrackColor = Color(0xFF52617A),
+                        inactiveTrackColor = Color(0xFF52617A),
+                        disabledThumbColor = Color(0xFF7F8DA3),
+                        disabledActiveTrackColor = Color(0xFF52617A),
+                        disabledInactiveTrackColor = Color(0xFF52617A),
+                    ),
+            )
+        }
+    }
 }
 
 @Composable
 private fun SettingsGroupTitleSmall(title: @Composable () -> Unit) {
     Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         val primary = MaterialTheme.colorScheme.primary
-        val titleStyle = MaterialTheme.typography.labelLarge.copy(color = primary)
+        val titleStyle =
+            MaterialTheme.typography.labelLarge.copy(
+                color = primary,
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                letterSpacing = 1.1.sp,
+            )
         ProvideTextStyle(value = titleStyle) { title() }
     }
-}
-
-@Composable
-private fun junebugSettingsColor(enabled: Boolean): ListItemColors {
-    val defaultColors = ListItemDefaults.colors()
-
-    if (enabled) {
-        return defaultColors
-    }
-
-    return ListItemDefaults.colors(
-        headlineColor = defaultColors.disabledHeadlineColor,
-        leadingIconColor = defaultColors.disabledLeadingIconColor,
-        trailingIconColor = defaultColors.disabledTrailingIconColor,
-        supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
-    )
 }

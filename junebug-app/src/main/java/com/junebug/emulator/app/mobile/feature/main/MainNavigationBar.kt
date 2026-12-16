@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -67,6 +68,14 @@ private fun JunebugNavigationBar(
                         restoreState = false
                     }
                 },
+                colors =
+                    NavigationBarItemDefaults.colors(
+                        selectedIconColor = Color(0xFF182235),
+                        selectedTextColor = Color(0xFFDEF67C),
+                        indicatorColor = Color(0xFFDEF67C),
+                        unselectedIconColor = Color(0xFFAFB9CA),
+                        unselectedTextColor = Color(0xFFAFB9CA),
+                    ),
             )
         }
     }

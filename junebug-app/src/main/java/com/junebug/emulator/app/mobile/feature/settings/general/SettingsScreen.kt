@@ -1,23 +1,36 @@
 package com.junebug.emulator.app.mobile.feature.settings.general
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
 import androidx.navigation.NavController
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.feature.main.MainRoute
 import com.junebug.emulator.app.mobile.feature.main.navigateToRoute
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugPageHeader
 import com.junebug.emulator.app.shared.library.LibraryIndexScheduler
 import com.junebug.emulator.app.utils.android.settings.JunebugCardSettingsGroup
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsList
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsMenuLink
-import com.junebug.emulator.app.utils.android.settings.JunebugSettingsPage
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsSlider
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsSwitch
 import com.junebug.emulator.app.utils.android.settings.booleanPreferenceState
@@ -46,20 +59,35 @@ fun SettingsScreen(
             .collectAsState(false)
             .value
 
-    JunebugSettingsPage(modifier = modifier) {
-        RomsSettings(
-            state = state,
-            onChangeFolder = { viewModel.changeLocalStorageFolder() },
-            indexingInProgress = indexingInProgress,
-            scanInProgress = scanInProgress,
+    Column(modifier = modifier.fillMaxSize()) {
+        JunebugPageHeader(
+            label = stringResource(R.string.junebug_settings_kicker),
+            title = stringResource(R.string.title_settings),
+            topPadding = 16.dp,
         )
-        GeneralSettings()
-        InputSettings(navController = navController)
-        MiscSettings(
-            indexingInProgress = indexingInProgress,
-            isSaveSyncSupported = state.isSaveSyncSupported,
-            navController = navController,
-        )
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 4.dp, end = 4.dp, top = 18.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            RomsSettings(
+                state = state,
+                onChangeFolder = { viewModel.changeLocalStorageFolder() },
+                indexingInProgress = indexingInProgress,
+                scanInProgress = scanInProgress,
+            )
+            GeneralSettings()
+            InputSettings(navController = navController)
+            MiscSettings(
+                indexingInProgress = indexingInProgress,
+                isSaveSyncSupported = state.isSaveSyncSupported,
+                navController = navController,
+            )
+        }
     }
 }
 
@@ -214,7 +242,7 @@ private fun RomsSettings(
     JunebugCardSettingsGroup(title = { Text(text = stringResource(id = R.string.roms)) }) {
         JunebugSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.directory)) },
-            subtitle = { Text(text = currentDirectoryName) },
+            trailingValue = { Text(text = currentDirectoryName) },
             onClick = { onChangeFolder() },
             enabled = !indexingInProgress,
         )
@@ -226,6 +254,14 @@ private fun RomsSettings(
         } else {
             JunebugSettingsMenuLink(
                 title = { Text(text = stringResource(id = R.string.rescan)) },
+                action = {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = null,
+                        tint = Color(0xFFDEF67C),
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
                 onClick = { LibraryIndexScheduler.scheduleLibrarySync(context) },
                 enabled = !indexingInProgress,
             )

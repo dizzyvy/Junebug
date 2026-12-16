@@ -33,6 +33,8 @@ adb shell wm size 390x844
 adb shell wm density 160
 adb shell settings put system font_scale 1.0
 adb install -r "$apk"
+adb shell pm grant "$package" android.permission.POST_NOTIFICATIONS
+adb shell pm grant "$package" android.permission.RECORD_AUDIO
 adb shell am force-stop "$package"
 adb shell am start -W -n "$package/$activity"
 sleep 5
@@ -94,7 +96,7 @@ sleep 2
 capture settings
 tap 334 408
 capture settings-toggle-interaction
-adb shell input swipe 195 740 195 250 500
+adb shell input swipe 195 690 195 280 500
 sleep 2
 capture settings-scrolled
 

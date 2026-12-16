@@ -19,11 +19,11 @@ with sqlite3.connect(database_path) as database:
         ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, 0, NULL, ?)
         """,
         (
-            "super-mario-world.sfc",
-            "file:///Junebug-UI-Reference/Super-Mario-World.sfc",
-            "Super Mario World",
-            "snes",
-            "Nintendo",
+            "pokemon-black-version-2.nds",
+            "file:///Junebug-UI-Reference/Pokemon-Black-Version-2.nds",
+            "Black Version 2",
+            "nds",
+            None,
             now,
             now,
             cover_one,
@@ -37,11 +37,11 @@ with sqlite3.connect(database_path) as database:
         ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, 0, NULL, ?)
         """,
         (
-            "the-legend-of-zelda-a-link-to-the-past.sfc",
-            "file:///Junebug-UI-Reference/Legend-of-Zelda.sfc",
-            "The Legend of Zelda: A Link to the Past",
-            "snes",
-            "Nintendo",
+            "pokemon-heartgold.nds",
+            "file:///Junebug-UI-Reference/Pokemon-HeartGold.nds",
+            "HeartGold",
+            "nds",
+            None,
             now,
             now - 60_000,
             cover_two,

@@ -104,7 +104,7 @@ fun JunebugTopAppBar(
                 Image(
                     painter = painterResource(R.drawable.junebug_brand_header),
                     contentDescription = stringResource(R.string.junebug_name),
-                    modifier = Modifier.width(137.dp).height(33.dp),
+                    modifier = Modifier.padding(start = 4.dp).width(137.dp).height(33.dp),
                     contentScale = ContentScale.FillBounds,
                 )
             }

@@ -29,10 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameCard
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugPageHeader
 import com.junebug.emulator.lib.library.db.entity.Game
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -51,7 +53,18 @@ fun FavoritesScreen(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            JunebugPageHeader(
+                label = stringResource(R.string.junebug_favorites_kicker),
+                title = stringResource(R.string.favorites),
+                subtitle = stringResource(R.string.junebug_favorites_subtitle),
+                topPadding = 20.dp,
+                titleTopPadding = 10.dp,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
+            Column(
+                modifier = Modifier.padding(top = 15.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Box(
                     modifier =
                         Modifier
@@ -67,13 +80,19 @@ fun FavoritesScreen(
                         modifier = Modifier.size(width = 24.dp, height = 20.dp),
                     )
                 }
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = stringResource(R.string.empty_view_default),
+                    text = stringResource(R.string.junebug_favorites_empty_title),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = Color(0xFFF4F6FA),
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.junebug_favorites_empty_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFFAFB9CA),
                 )
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Button(
                     modifier = Modifier.width(155.dp).height(44.dp),
                     onClick = onBrowseSystems,
@@ -90,7 +109,7 @@ fun FavoritesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(text = stringResource(R.string.discover))
+                        Text(text = stringResource(R.string.junebug_browse_games))
                         Icon(
                             painter = painterResource(R.drawable.arrow_right_reference),
                             contentDescription = null,
