@@ -212,9 +212,9 @@ tap_and_wait 148 777 'No favorites yet'
 capture favorites 'No favorites yet'
 tap_and_wait 195 517 Systems
 tap_and_wait 54 777 Discover
-tap_and_wait 350 66 Settings
+tap_and_wait 350 66 Preferences
 capture settings Settings
-tap_and_wait 334 408 Settings
+tap_and_wait 334 408 'Autosave state'
 wait_for_text 'Autosave state'
 adb shell input swipe 195 690 195 414 500
 wait_for_text 'HD mode quality'
