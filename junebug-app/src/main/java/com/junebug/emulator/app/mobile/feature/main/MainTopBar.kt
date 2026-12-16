@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -104,7 +105,7 @@ fun JunebugTopAppBar(
                 Image(
                     painter = painterResource(R.drawable.junebug_brand_header),
                     contentDescription = stringResource(R.string.junebug_name),
-                    modifier = Modifier.padding(start = 4.dp).width(137.dp).height(33.dp),
+                    modifier = Modifier.offset(x = (-8).dp).width(137.dp).height(33.dp),
                     contentScale = ContentScale.FillBounds,
                 )
             }

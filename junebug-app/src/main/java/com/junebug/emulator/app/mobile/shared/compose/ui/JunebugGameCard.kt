@@ -1,5 +1,6 @@
 package com.junebug.emulator.app.mobile.shared.compose.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ fun JunebugGameCard(
     ElevatedCard(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Color(0xFF34425B)),
         colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFF202D43)),
     ) {
         Column(

@@ -44,7 +44,7 @@ private fun MetaSystemsScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {

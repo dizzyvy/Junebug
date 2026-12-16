@@ -63,7 +63,7 @@ fun SettingsScreen(
         JunebugPageHeader(
             label = stringResource(R.string.junebug_settings_kicker),
             title = stringResource(R.string.title_settings),
-            topPadding = 16.dp,
+            topPadding = 11.dp,
         )
         Column(
             modifier =
@@ -71,7 +71,7 @@ fun SettingsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 4.dp, end = 4.dp, top = 18.dp, bottom = 16.dp),
+                    .padding(start = 4.dp, end = 4.dp, top = 23.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             RomsSettings(
@@ -98,7 +98,7 @@ private fun MiscSettings(
     navController: NavController,
 ) {
     JunebugCardSettingsGroup(
-        title = { Text(text = stringResource(id = R.string.settings_category_misc)) },
+        title = { Text(text = stringResource(id = R.string.settings_category_misc).uppercase()) },
     ) {
         if (isSaveSyncSupported) {
             JunebugSettingsMenuLink(
@@ -137,7 +137,7 @@ private fun MiscSettings(
 @Composable
 private fun InputSettings(navController: NavController) {
     JunebugCardSettingsGroup(
-        title = { Text(text = stringResource(id = R.string.settings_category_input)) },
+        title = { Text(text = stringResource(id = R.string.settings_category_input).uppercase()) },
     ) {
         JunebugSettingsList(
             state =
@@ -167,7 +167,7 @@ private fun GeneralSettings() {
     val immersiveMode = booleanPreferenceState(R.string.pref_key_enable_immersive_mode, false)
 
     JunebugCardSettingsGroup(
-        title = { Text(text = stringResource(id = R.string.settings_category_general)) },
+        title = { Text(text = stringResource(id = R.string.settings_category_general).uppercase()) },
     ) {
         JunebugSettingsSwitch(
             state = booleanPreferenceState(R.string.pref_key_autosave, true),

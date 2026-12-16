@@ -180,7 +180,7 @@ fun JunebugCardSettingsGroup(
             modifier =
                 modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp),
+                    .padding(start = 8.dp, end = 8.dp),
         ) {
             OutlinedCard(
                 shape = RoundedCornerShape(16.dp),

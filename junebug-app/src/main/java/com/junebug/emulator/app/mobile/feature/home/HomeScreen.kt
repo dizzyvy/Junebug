@@ -138,7 +138,7 @@ private fun HomeScreen(
             title = stringResource(R.string.discover),
             subtitle = stringResource(R.string.junebug_home_subtitle),
             count = "%02d GAMES".format(state.recentGames.size),
-            topPadding = 20.dp,
+            topPadding = 9.dp,
             titleTopPadding = 10.dp,
         )
         HomeRow(
@@ -191,7 +191,7 @@ private fun HomeRow(
                 Modifier
                     .fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(13.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp),
         ) {
             items(games.size, key = { games[it].id }) { index ->
                 val game = games[index]
