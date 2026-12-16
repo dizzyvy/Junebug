@@ -121,9 +121,10 @@ fun JunebugCardSettingsGroup(
         ) {
             OutlinedCard(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.outlinedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
+                colors =
+                    CardDefaults.outlinedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    ),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 if (title != null) {

@@ -38,7 +38,7 @@ private val JunebugColorScheme =
 
 @Composable
 fun AppTheme(
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit
 ) {
     MaterialTheme(colorScheme = JunebugColorScheme, content = content)
 }

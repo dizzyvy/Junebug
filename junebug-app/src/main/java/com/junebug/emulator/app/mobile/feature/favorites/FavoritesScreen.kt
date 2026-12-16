@@ -78,10 +78,11 @@ fun FavoritesScreen(
                     modifier = Modifier.width(155.dp).height(44.dp),
                     onClick = onBrowseSystems,
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFDEF67C),
-                        contentColor = Color(0xFF182235),
-                    ),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFDEF67C),
+                            contentColor = Color(0xFF182235),
+                        ),
                     contentPadding = PaddingValues(0.dp),
                 ) {
                     Row(
