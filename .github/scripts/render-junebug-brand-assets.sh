@@ -12,9 +12,9 @@ rsvg-convert --width 560 --height 331 "$logo" --output "$rendered_logo"
 convert -size 1280x640 xc:'#182235' \
     \( "$rendered_logo" \) -geometry +48+154 -composite \
     -fill '#DEF67C' -draw 'roundrectangle 690,180 706,460 8,8' \
-    -font DejaVu-Sans-Bold -pointsize 46 -fill '#F3F5F8' \
+    -font DejaVu-Sans-Bold -pointsize 40 -fill '#F3F5F8' \
     -gravity northwest -annotate +750+230 'Your retro library,' \
-    -font DejaVu-Sans-Bold -pointsize 46 -fill '#DEF67C' \
+    -font DejaVu-Sans-Bold -pointsize 40 -fill '#DEF67C' \
     -annotate +750+292 'everywhere you play.' \
     -strip -define png:compression-level=9 \
     "$output/junebug-social-preview.png"

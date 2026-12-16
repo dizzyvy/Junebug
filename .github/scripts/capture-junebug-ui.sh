@@ -129,6 +129,9 @@ capture() {
     local name="$1"
     local expected_text="$2"
     wait_for_stable_ui "$expected_text"
+    sleep 1
+    read_ui_hierarchy
+    cp "$window_dump" "$screenshots/$name-hierarchy.xml"
     adb exec-out screencap -p > "$screenshots/$name.png"
 }
 
@@ -220,7 +223,7 @@ adb shell input swipe 195 690 195 414 500
 wait_for_text 'HD mode quality'
 adb shell input swipe 195 690 195 414 500
 wait_for_text 'HD mode quality'
-adb shell input swipe 195 690 195 387 500
+adb shell input swipe 195 690 195 360 500
 capture settings-scrolled 'HD mode quality'
 adb shell am start -W -n "$package/com.junebug.emulator.app.debug.DesignAssetPreviewActivity"
 dismiss_immersive_prompt

@@ -127,6 +127,7 @@ class DesignAssetPreviewActivity : Activity() {
 
     private inner class IconPreviewView : View(this@DesignAssetPreviewActivity) {
         private val background = Color.rgb(24, 34, 53)
+        private val previewBoard = Color.rgb(13, 20, 33)
         private val labelPaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
@@ -151,7 +152,7 @@ class DesignAssetPreviewActivity : Activity() {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            canvas.drawColor(background)
+            canvas.drawColor(previewBoard)
             canvas.drawText(
                 "Junebug adaptive icon",
                 width / 2f,
