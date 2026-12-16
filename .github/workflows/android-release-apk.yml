@@ -1,0 +1,146 @@
+name: Android Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    name: Build signed Junebug release APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Require release signing secrets
+        env:
+          JUNEBUG_RELEASE_KEYSTORE_B64: ${{ secrets.JUNEBUG_RELEASE_KEYSTORE_B64 }}
+          JUNEBUG_RELEASE_STORE_PASSWORD: ${{ secrets.JUNEBUG_RELEASE_STORE_PASSWORD }}
+          JUNEBUG_RELEASE_KEY_ALIAS: ${{ secrets.JUNEBUG_RELEASE_KEY_ALIAS }}
+          JUNEBUG_RELEASE_KEY_PASSWORD: ${{ secrets.JUNEBUG_RELEASE_KEY_PASSWORD }}
+        run: |
+          missing=()
+          [ -n "$JUNEBUG_RELEASE_KEYSTORE_B64" ] || missing+=(JUNEBUG_RELEASE_KEYSTORE_B64)
+          [ -n "$JUNEBUG_RELEASE_STORE_PASSWORD" ] || missing+=(JUNEBUG_RELEASE_STORE_PASSWORD)
+          [ -n "$JUNEBUG_RELEASE_KEY_ALIAS" ] || missing+=(JUNEBUG_RELEASE_KEY_ALIAS)
+          [ -n "$JUNEBUG_RELEASE_KEY_PASSWORD" ] || missing+=(JUNEBUG_RELEASE_KEY_PASSWORD)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing required repository secrets: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+          mkdir -p keystore
+          umask 077
+          printf '%s' "$JUNEBUG_RELEASE_KEYSTORE_B64" | base64 --decode > keystore/junebug-release.keystore
+          test -s keystore/junebug-release.keystore
+
+      - name: Build bundled release APKs
+        run: ./gradlew --no-daemon --stacktrace assembleFreeBundleRelease
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000"
+          JUNEBUG_RELEASE_KEYSTORE_B64: ${{ secrets.JUNEBUG_RELEASE_KEYSTORE_B64 }}
+          JUNEBUG_RELEASE_STORE_PASSWORD: ${{ secrets.JUNEBUG_RELEASE_STORE_PASSWORD }}
+          JUNEBUG_RELEASE_KEY_ALIAS: ${{ secrets.JUNEBUG_RELEASE_KEY_ALIAS }}
+          JUNEBUG_RELEASE_KEY_PASSWORD: ${{ secrets.JUNEBUG_RELEASE_KEY_PASSWORD }}
+
+      - name: Verify signatures and prepare APK artifacts
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          output_dir = Path("junebug-app/build/outputs/apk/freeBundle/release")
+          metadata = json.loads((output_dir / "output-metadata.json").read_text())
+          expected_abis = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
+          apk_by_abi = {}
+          universal_apk = None
+
+          for element in metadata["elements"]:
+              apk_path = output_dir / element["outputFile"]
+              if not apk_path.is_file():
+                  raise SystemExit(f"Missing Gradle APK output: {apk_path}")
+              abi = next(
+                  (item["value"] for item in element.get("filters", []) if item.get("filterType") == "ABI"),
+                  None,
+              )
+              if abi is None:
+                  if universal_apk is not None:
+                      raise SystemExit("Gradle produced more than one unfiltered APK output")
+                  universal_apk = apk_path
+              elif abi not in expected_abis or abi in apk_by_abi:
+                  raise SystemExit(f"Unexpected or duplicate ABI output: {abi}")
+              else:
+                  apk_by_abi[abi] = apk_path
+
+          if set(apk_by_abi) != expected_abis or universal_apk is None:
+              raise SystemExit(
+                  f"Incomplete APK outputs: ABIs={sorted(apk_by_abi)}, universal={universal_apk is not None}"
+              )
+
+          sdk_root_value = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+          if not sdk_root_value:
+              raise SystemExit("Android SDK root is not configured")
+          sdk_root = Path(sdk_root_value)
+          signer_candidates = sorted((sdk_root / "build-tools").glob("*/apksigner"))
+          signer = shutil.which("apksigner") or (str(signer_candidates[-1]) if signer_candidates else None)
+          if signer is None:
+              raise SystemExit("Could not find apksigner in the Android SDK")
+
+          artifacts_dir = Path("apk-artifacts")
+          artifacts_dir.mkdir(exist_ok=True)
+          outputs = {**apk_by_abi, "universal": universal_apk}
+          for label, source in outputs.items():
+              result = subprocess.run(
+                  [signer, "verify", "--verbose", "--print-certs", str(source)],
+                  check=False,
+                  capture_output=True,
+                  text=True,
+              )
+              if result.returncode:
+                  raise SystemExit(f"Signature verification failed for {source.name}:\n{result.stderr}")
+              if "Verified using v1 scheme" not in result.stdout and "Verified using v2 scheme" not in result.stdout:
+                  raise SystemExit(f"No verified APK signature reported for {source.name}")
+              destination = artifacts_dir / f"junebug-free-bundle-release-{label}.apk"
+              shutil.copyfile(source, destination)
+              print(f"Verified signed APK: {destination} ({destination.stat().st_size} bytes)")
+              for line in result.stdout.splitlines():
+                  if "Signer #1 certificate SHA-256 digest" in line:
+                      print(line)
+          PY
+
+      - name: Upload universal signed release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: junebug-android-release-apk-universal
+          path: apk-artifacts/junebug-free-bundle-release-universal.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload ABI signed release APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: junebug-android-release-apks-by-abi
+          path: |
+            apk-artifacts/junebug-free-bundle-release-arm64-v8a.apk
+            apk-artifacts/junebug-free-bundle-release-armeabi-v7a.apk
+            apk-artifacts/junebug-free-bundle-release-x86.apk
+            apk-artifacts/junebug-free-bundle-release-x86_64.apk
+          if-no-files-found: error
+          retention-days: 14
