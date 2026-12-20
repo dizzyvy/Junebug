@@ -81,7 +81,7 @@ class TVSearchFragment : SearchSupportFragment(), SearchSupportFragment.SearchRe
                 if (
                     searchDebounce.value.isNotBlank() &&
                     loadStates.refresh is LoadState.NotLoading &&
-                    gamesAdapter.itemCount == 0
+                    gamesAdapter.size() == 0
                 ) {
                     val emptyAdapter =
                         ArrayObjectAdapter(

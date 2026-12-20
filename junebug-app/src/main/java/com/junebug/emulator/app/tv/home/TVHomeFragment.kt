@@ -68,6 +68,7 @@ class TVHomeFragment : BrowseSupportFragment() {
                     }
                     is TVSetting -> {
                         when (item.type) {
+                            TVSettingType.INDEXING, TVSettingType.INDEX_FAILED -> Unit
                             TVSettingType.STOP_RESCAN ->
                                 LibraryIndexScheduler.cancelLibrarySync(
                                     requireContext().applicationContext,
