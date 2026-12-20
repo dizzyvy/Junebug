@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -108,7 +109,10 @@ private fun HomeScreen(
                 onAction = onEnableNotificationsClicked,
             )
         }
-        AnimatedVisibility(state.showNoGamesCard) {
+        AnimatedVisibility(state.showNoGamesCard && state.indexInProgress) {
+            HomeIndexingNotification()
+        }
+        AnimatedVisibility(state.showNoGamesCard && !state.indexInProgress) {
             HomeNotification(
                 titleId = R.string.home_empty_title,
                 messageId = R.string.home_empty_message,
@@ -161,6 +165,31 @@ private fun HomeScreen(
             onGameClicked,
             onGameLongClick,
         )
+    }
+}
+
+@Composable
+private fun HomeIndexingNotification() {
+    ElevatedCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.library_index_notification_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.library_index_notification_message),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
     }
 }
 

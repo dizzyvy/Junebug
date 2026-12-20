@@ -86,7 +86,7 @@
     <string name="home_microphone_title">Aktivera mikrofon</string>
     <string name="home_microphone_message">Nintendo DS-spel kan använda mikrofonen för att tillhandahålla viss funktionalitet.</string>
     <string name="home_microphone_action">Aktivera</string>
-    <string name="home_empty_title">Välj ROM-katalog</string>
+    <string name="home_empty_title">Välj systemkatalog</string>
     <string name="home_empty_message">Junebug behöver söka igenom en katalog som innehåller ROM-filer.\nDetta kan ta några minuter.</string>
     <string name="home_empty_action">Välj katalog</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME tas snart bort</string>

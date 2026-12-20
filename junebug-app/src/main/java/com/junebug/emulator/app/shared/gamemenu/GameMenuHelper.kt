@@ -106,7 +106,15 @@ object GameMenuHelper {
         screen.addPreference(
             Preference(screen.context).apply {
                 this.key = "pref_game_save_$index"
-                this.summary = getSaveStateDescription(saveStateInfo)
+                this.summary =
+                    if (saveStateInfo.exists) {
+                        context.getString(
+                            R.string.game_menu_state_will_overwrite,
+                            getSaveStateDescription(saveStateInfo),
+                        )
+                    } else {
+                        getSaveStateDescription(saveStateInfo)
+                    }
                 this.title = context.getString(R.string.game_menu_state, (index + 1).toString())
                 this.icon = BitmapDrawable(screen.context.resources, bitmap)
             },

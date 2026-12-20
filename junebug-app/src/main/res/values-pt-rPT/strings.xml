@@ -132,7 +132,7 @@
         \n\u2022 Vá às configurações do Junebug e faça uma Redefinição de Fábrica
         \n\n Se nenhuma destas sugestões funcionar, é possível que este Jogo/Núcleo não seja suportado pelo seu dispositivo.
     </string>
-    <string name="game_loader_error_missing_bios">Parece que falta a BIOS necessária, coloque-a no directório das suas ROMs e tente novamente. Arquivos necessários: %1$s</string>
+    <string name="game_loader_error_missing_bios">Parece que falta a BIOS necessária, coloque-a no directório do sistema e tente novamente. Arquivos necessários: %1$s</string>
     <string name="game_shortcut_error">Aconteceu algo errado durante o carregamento do seu jogo. Por favor, certifique-se de que este jogo ainda existe na sua biblioteca.</string>
     <string name="dialog_saf_not_found">Este dispositivo não suporta o seleccionador de arquivo StorageAccessFramework. Por favor copie manualmente arquivos da ROM descomprimida para %1$s e faça o Rescan.</string>
     <string name="system_grid_details">%1$s jogos</string>

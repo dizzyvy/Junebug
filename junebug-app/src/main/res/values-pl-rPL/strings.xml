@@ -132,7 +132,7 @@
         \n\u2022 Przejdź do ustawień Junebug i przywróć ustawienia fabryczne.
         \n\nJeśli żaden z powyższych sposobów nie zadziała, możliwe, że ta gra/Rdzeń nie jest obsługiwany przez to urządzenie.
     </string>
-    <string name="game_loader_error_missing_bios">Wygląda na to, że brakuje Ci wymaganych plików BIOS. Umieść je w katalogu Twoich plików ROM i przeskanuj ponownie. Wymagane pliki: %1$s</string>
+    <string name="game_loader_error_missing_bios">Wygląda na to, że brakuje Ci wymaganych plików BIOS. Umieść je w katalogu systemowym i przeskanuj ponownie. Wymagane pliki: %1$s</string>
     <string name="game_shortcut_error">Podczas wczytywania gry wydarzyło się coś złego. Upewnij się, że ta gra nadal istnieje w Twojej bibliotece.</string>
     <string name="dialog_saf_not_found">To urządzenie nie obsługuje selektora plików StorageAccessFramework. Proszę ręcznie skopiować nieskompresowane pliki ROM do %1$s i nacisnąć \"Skanuj ponownie\".</string>
     <string name="system_grid_details">%1$s gry/gier</string>

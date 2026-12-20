@@ -42,16 +42,21 @@ class GameViewModelSaves(
 
     suspend fun saveSlot(index: Int) {
         try {
-            getCurrentSaveState()?.let {
-                statesManager.setSlotSave(game, it, systemCoreConfig.coreID, index)
-                try {
-                    takeScreenshotPreview(index)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Timber.w(e, "Could not save preview for state slot $index")
-                }
+            val saveState = getCurrentSaveState()
+            if (saveState == null) {
+                sideEffects.showToast(appContext.getString(R.string.game_toast_save_failed))
+                return
             }
+
+            statesManager.setSlotSave(game, saveState, systemCoreConfig.coreID, index)
+            try {
+                takeScreenshotPreview(index)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Could not save preview for state slot $index")
+            }
+            sideEffects.showToast(appContext.getString(R.string.game_toast_state_saved))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -62,15 +67,21 @@ class GameViewModelSaves(
 
     suspend fun loadSlot(index: Int) {
         try {
-            statesManager.getSlotSave(game, systemCoreConfig.coreID, index)?.let {
-                val loaded =
-                    withContext(Dispatchers.IO) {
-                        loadSaveState(it)
-                    }
+            val saveState = statesManager.getSlotSave(game, systemCoreConfig.coreID, index)
+            if (saveState == null) {
+                sideEffects.showToast(appContext.getString(R.string.game_toast_load_state_failed))
+                return
+            }
 
-                if (!loaded) {
-                    sideEffects.showToast(appContext.getString(R.string.game_toast_load_state_failed))
+            val loaded =
+                withContext(Dispatchers.IO) {
+                    loadSaveState(saveState)
                 }
+
+            if (loaded) {
+                sideEffects.showToast(appContext.getString(R.string.game_toast_state_loaded))
+            } else {
+                sideEffects.showToast(appContext.getString(R.string.game_toast_load_state_failed))
             }
         } catch (e: CancellationException) {
             throw e

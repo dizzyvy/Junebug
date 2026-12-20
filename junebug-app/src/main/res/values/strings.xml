@@ -32,6 +32,10 @@
     <string name="close">Close</string>
 
     <string name="game_page_search_suggestion">Search games</string>
+    <string name="search_all_games">Search all games</string>
+    <string name="search_clear_query">Clear search</string>
+    <string name="search_no_results">No games found. Clear your search or try another name.</string>
+    <string name="search_no_results_title">No matching games</string>
 
     <string name="settings_category_general">General</string>
     <string name="settings_category_input">Input</string>
@@ -112,6 +116,7 @@
     <string name="game_context_menu_add_custom_name">Add custom name</string>
     <string name="game_context_menu_remove_custom_name">Remove custom name</string>
     <string name="game_context_menu_add_custom_artwork">Add custom artwork</string>
+    <string name="game_context_menu_replace_custom_artwork">Replace custom artwork</string>
     <string name="game_context_menu_remove_custom_artwork">Remove custom artwork</string>
     <string name="game_context_menu_custom_name_dialog_title">Set custom name</string>
 
@@ -137,6 +142,8 @@
     <string name="game_menu_quit">Quit</string>
     <string name="game_menu_settings">Settings</string>
     <string name="game_menu_state">State %1$s</string>
+    <string name="game_menu_state_will_overwrite">Will replace this save. %1$s</string>
+    <string name="game_menu_state_preview">Preview for %1$s</string>
     <string name="game_menu_change_disk_button">Change Disk</string>
     <string name="game_menu_edit_touch_controls">Edit Controls</string>
     <string name="game_menu_mute_audio">Mute</string>
@@ -149,9 +156,14 @@
     <string name="game_toast_settings_button_using_gamepad">Gamepad detected. Access settings menu with %1$s.</string>
     <string name="game_toast_load_state_failed">Cannot load this state</string>
     <string name="game_toast_save_failed">Could not save game progress</string>
+    <string name="game_toast_state_saved">Save state saved</string>
+    <string name="game_toast_state_loaded">Save state loaded</string>
     <string name="game_toast_quick_save_loaded">Quick loaded</string>
     <string name="game_toast_quick_save_saved">Quick saved</string>
     <string name="game_interactor_custom_cover_failed">Could not update the game cover</string>
+    <string name="game_interactor_custom_cover_updated">Game cover updated</string>
+    <string name="game_interactor_action_succeeded">Game updated</string>
+    <string name="game_interactor_action_failed">Could not update the game</string>
 
     <string name="empty_view_default">No Items</string>
 
@@ -183,7 +195,7 @@
         \n\nIf none of the above works, it might be possible that this Game/Core is not supported by this device.
     </string>
 
-    <string name="game_loader_error_missing_bios">It looks like you\'re missing the required BIOS, put them in your ROMs directory and rescan. Required files: %1$s</string>
+    <string name="game_loader_error_missing_bios">It looks like you\'re missing the required BIOS. Put the required files in your system directory, then rescan your games. Required files: %1$s</string>
 
     <string name="game_shortcut_error">Something bad happened while loading your game. Please make sure this game still exists in your library.</string>
 

@@ -196,6 +196,7 @@ class GameMenuActivity : JunebugComponentActivity() {
                                         statesPreviewManager,
                                     ),
                             ),
+                            isSaving = true,
                             onStateClicked = {
                                 onResult { putExtra(GameMenuContract.RESULT_SAVE, it) }
                             },
@@ -213,6 +214,7 @@ class GameMenuActivity : JunebugComponentActivity() {
                                         statesPreviewManager,
                                     ),
                             ),
+                            isSaving = false,
                             onStateClicked = {
                                 onResult { putExtra(GameMenuContract.RESULT_LOAD, it) }
                             },

@@ -132,7 +132,7 @@
         \n\u2022 Junebug ayarlarına gidin ve fabrika ayarı sıfırlaması yapın
         \n\n Eğer yukarıdakilerin hiçbiri çalışmıyorsa, bu Oyun/Çekirdek bu cihazı desteklenmiyor olabilir.
     </string>
-    <string name="game_loader_error_missing_bios">Görünüşe göre gerekli olan BIOS\'unuz eksik. ROM\'unuza ekleyin ve yeniden tarayın. Gerekli dosyalar: %1$s</string>
+    <string name="game_loader_error_missing_bios">Görünüşe göre gerekli olan BIOS\'unuz eksik. sistem klasörünüze ekleyin ve yeniden tarayın. Gerekli dosyalar: %1$s</string>
     <string name="game_shortcut_error">Oyununuzu yüklerken kötü bir şey oldu. Bu oyunun kitaplığınızda olduğundan emin olun.</string>
     <string name="dialog_saf_not_found">Bu cihaz StorageAccessFramework dosya seçicisini desteklemiyor. Lütfen sıkıştırılmamış ROM dosyalarını %1$s a koyun ve Yeniden taraya dokunun.</string>
     <string name="system_grid_details">%1$s oyunlar</string>

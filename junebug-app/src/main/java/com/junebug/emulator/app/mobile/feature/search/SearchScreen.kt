@@ -30,14 +30,9 @@ fun SearchScreen(
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
-    onResetSearchQuery: () -> Unit,
 ) {
     val searchState = viewModel.searchState.collectAsState(SearchViewModel.UIState.Idle)
     val searchGames = viewModel.searchResults.collectAsLazyPagingItems()
-
-    LaunchedEffect(Unit) {
-        onResetSearchQuery()
-    }
 
     LaunchedEffect(key1 = searchQuery) {
         viewModel.queryString.value = searchQuery
@@ -58,7 +53,7 @@ fun SearchScreen(
             }
 
             state == SearchViewModel.UIState.Ready && searchGames.itemCount == 0 -> {
-                SearchEmptyView(modifier, stringResource(id = R.string.empty_view_default))
+                SearchEmptyView(modifier, stringResource(id = R.string.search_no_results))
             }
 
             else -> {

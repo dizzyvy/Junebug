@@ -86,7 +86,7 @@
     <string name="home_microphone_title">Habilitar micrófono</string>
     <string name="home_microphone_message">Los juegos de Nintendo DS pueden usar el micrófono para proporcionar algunas funcionalidades.</string>
     <string name="home_microphone_action">Habilitar</string>
-    <string name="home_empty_title">Seleccionar directorio de ROMs</string>
+    <string name="home_empty_title">Seleccionar directorio del sistema</string>
     <string name="home_empty_message">Junebug necesita escanear un directorio que contiene archivos ROM.\nEsto puede tardar unos minutos.</string>
     <string name="home_empty_action">Seleccionar directorio</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME se retira pronto</string>

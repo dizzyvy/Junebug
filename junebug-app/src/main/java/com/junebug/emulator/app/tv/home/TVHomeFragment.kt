@@ -218,6 +218,9 @@ class TVHomeFragment : BrowseSupportFragment() {
         scanInProgress: Boolean,
     ): List<TVSetting> {
         return mutableListOf<TVSetting>().apply {
+            if (indexInProgress) {
+                add(TVSetting(TVSettingType.INDEXING, false))
+            }
             if (saveSyncManager.isSupported() && saveSyncManager.isConfigured()) {
                 add(TVSetting(TVSettingType.SAVE_SYNC, !indexInProgress))
             }

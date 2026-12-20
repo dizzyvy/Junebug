@@ -122,7 +122,7 @@
          \n\u2022 進入安卓系統設定，應用程式清除快取
           \n\u2022 進入 Junebug 設置並執行恢復出廠設置
          \n\n如果以上方法均無效，則可能是該設備不支持該遊戲/核心。    </string>
-    <string name="game_loader_error_missing_bios">您好像缺少了必要的BIOS，請將它們放在ROMs目錄中並重新掃描。所需文件: %1$s</string>
+    <string name="game_loader_error_missing_bios">您好像缺少了必要的BIOS，請將它們放在系統目錄中並重新掃描。所需文件: %1$s</string>
     <string name="game_shortcut_error">載入遊戲時發生錯誤。請確認該遊戲仍然存在於您的遊戲庫中。</string>
     <string name="dialog_saf_not_found">此設備不支援 StorageAccessFramework 文件選擇器。 請手動將未壓縮的 ROM 複製到 %1$s 並點擊重新掃描。</string>
     <string name="system_grid_details">%1$s 個遊戲</string>

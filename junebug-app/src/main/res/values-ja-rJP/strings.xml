@@ -86,7 +86,7 @@
     <string name="home_microphone_title">マイクを有効化</string>
     <string name="home_microphone_message">ニンテンドーDSゲームはマイクを使っていくつかの機能を提供することができます。</string>
     <string name="home_microphone_action">有効にする</string>
-    <string name="home_empty_title">ROMディレクトリを選択</string>
+    <string name="home_empty_title">システムディレクトリを選択</string>
     <string name="home_empty_message">JunebugはROMファイルが入ったディレクトリをスキャンする必要があります。
 \nこれには数分かかる場合があります。</string>
     <string name="home_empty_action">ディレクトリを選択</string>

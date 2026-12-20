@@ -126,7 +126,7 @@
     <string name="game_loader_error_load_game">Ceva rău s-a întâmplat în timpul încărcării jocului. Asigură-te că ROM-ul este sprijinit de Junebug și rescanează-ți jocurile.</string>
     <string name="game_loader_error_save">Ceva rău s-a întâmplat cu fișierul de salvare. Dacă problema persistă, dezactivați salvarea automată.</string>
     <string name="game_loader_error_unsupported_architecture">Acest nucleu nu este acceptat de dispozitivul dvs.</string>
-    <string name="game_loader_error_missing_bios">Se pare că nu ai BIOS necesar, pune-le în directorul ROM-uri și rescanează. Fișiere necesare: %1$s</string>
+    <string name="game_loader_error_missing_bios">Se pare că nu ai BIOS necesar, pune-le în directorul de sistem și rescanează. Fișiere necesare: %1$s</string>
     <string name="game_shortcut_error">Ceva rău s-a întâmplat în timpul încărcării jocului. Te rugăm să te asiguri că acest joc mai există în biblioteca ta.</string>
     <string name="dialog_saf_not_found">Acest dispozitiv nu acceptă selectorul de fișiere StorageAccessFramework copiați manual fișierele ROM necomprimate în %1$s și apăsați Rescan.</string>
     <string name="system_grid_details">Partide %1$s</string>

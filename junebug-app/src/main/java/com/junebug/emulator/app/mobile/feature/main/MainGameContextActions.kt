@@ -58,7 +58,6 @@ import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameTexts
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugSmallGameImage
 import com.junebug.emulator.lib.library.db.entity.Game
-import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,14 +128,6 @@ private fun ContextActionContent(
             contract = ActivityResultContracts.GetContent(),
         ) { uri: Uri? ->
             if (uri != null) {
-                try {
-                    context.contentResolver.takePersistableUriPermission(
-                        uri,
-                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                    )
-                } catch (e: SecurityException) {
-                    Timber.e(e, "Failed to persist read URI permission for custom cover")
-                }
                 onSetCustomCoverUri(selectedGame, uri.toString())
                 selectedGameState.value = null
             }
@@ -218,6 +209,21 @@ private fun ContextActionContent(
             )
         }
 
+        ContextActionEntry(
+            label =
+                stringResource(
+                    id =
+                        if (selectedGame.customCoverUri != null) {
+                            R.string.game_context_menu_replace_custom_artwork
+                        } else {
+                            R.string.game_context_menu_add_custom_artwork
+                        },
+                ),
+            icon = Icons.Default.Image,
+            onClick = {
+                imagePickerLauncher.launch("image/*")
+            },
+        )
         if (selectedGame.customCoverUri != null) {
             ContextActionEntry(
                 label = stringResource(id = R.string.game_context_menu_remove_custom_artwork),
@@ -225,14 +231,6 @@ private fun ContextActionContent(
                 onClick = {
                     onClearCustomCoverUri(selectedGame)
                     selectedGameState.value = null
-                },
-            )
-        } else {
-            ContextActionEntry(
-                label = stringResource(id = R.string.game_context_menu_add_custom_artwork),
-                icon = Icons.Default.Image,
-                onClick = {
-                    imagePickerLauncher.launch("image/*")
                 },
             )
         }

@@ -131,7 +131,7 @@
         \n\u2022 Mene Junebugin asetuksiin ja suorita tehdaspalautus
         \n\nJos mikään yllämainituista ei toimi, saattaa olla mahdollista, että tämä laite ei tue tätä peliä/ydintä.
     </string>
-    <string name="game_loader_error_missing_bios">Näyttää siltä, että sinulta puuttuu tarvittava BIOS, laita ne ROM-hakemistoosi ja rescan. Vaaditut tiedostot: %1$s</string>
+    <string name="game_loader_error_missing_bios">Näyttää siltä, että sinulta puuttuu tarvittava BIOS, laita ne järjestelmäkansioosi ja rescan. Vaaditut tiedostot: %1$s</string>
     <string name="game_shortcut_error">Jotain pahaa tapahtui ladattaessa peliäsi. Varmista, että tämä peli on edelleen olemassa kirjastossasi.</string>
     <string name="dialog_saf_not_found">Tämä laite ei tue StorageAccessFramework tiedostojen poimintaa. Kopioi manuaalisesti pakkaamattomat ROM tiedostot %1$s ja paina Rescania.</string>
     <string name="system_grid_details">%1$s peliä</string>

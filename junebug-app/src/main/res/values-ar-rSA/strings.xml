@@ -132,7 +132,7 @@
         \n\u2022 انتقل إلى إعدادات Junebug وأجري إعادة ضبط للمصنع
         \n\nإذا لم تعمل أي من الخطوات المذكورة أعلاه، قد يكون من الممكن أن تكون هذه اللعبة/النواة غير مدعومة على هذا الجهاز.
     </string>
-    <string name="game_loader_error_missing_bios">يبدو أنك فقدت BIOS المطلوب، ضعهم في مجلد ROMs الخاص بك وإعادة الفحص. الملفات المطلوبة: %1$s</string>
+    <string name="game_loader_error_missing_bios">يبدو أنك فقدت BIOS المطلوب، ضعهم في مجلد النظام وإعادة الفحص. الملفات المطلوبة: %1$s</string>
     <string name="game_shortcut_error">حدث شيء سيئ أثناء تحميل لعبتك. الرجاء التأكد من أن هذه اللعبة لا تزال موجودة في مكتبتك.</string>
     <string name="dialog_saf_not_found">هذا الجهاز لا يدعم منتقي ملفات StorageAccessFramework. الرجاء نسخ ملفات ROM غير مضغوطة يدوياً إلى %1$s ثم اضغط على إعادة الفحص.</string>
     <string name="system_grid_details">%1$s ألعاب</string>

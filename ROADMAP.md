@@ -1,0 +1,221 @@
+# Junebug Development Roadmap
+
+**Project:** Junebug Android Emulator Frontend
+**Repository:** dizzyvy/Junebug
+**Primary branch:** `main`
+
+## Vision and purpose
+
+Build Junebug into a polished, reliable emulator frontend for phones, tablets, and Android TV. Prioritize everyday usability, dependable game and save management, consistent platform experiences, and accurate compatibility. Improve existing functionality before adding complexity, and preserve Junebug's identity, architecture, and current features.
+
+This roadmap turns the product improvement plan into a tracked sequence of independently reviewable tasks. It guides priorities; it is not authorization to implement all tasks at once. Work on one clearly defined task at a time, review it before starting dependent work, and add newly discovered work separately.
+
+## Task statuses
+
+- **NOT STARTED** — No implementation work is recorded for this task.
+- **IN PROGRESS** — Some relevant implementation exists or work has begun, but the task's acceptance criteria are not all met.
+- **IMPLEMENTED — NOT VERIFIED** — The requested implementation is present, but required validation or evidence is incomplete.
+- **VERIFIED** — Acceptance criteria are met and the recorded evidence supports the result, including authorized validation where appropriate.
+- **BLOCKED** — Work cannot proceed until a stated technical or external dependency is resolved.
+- **DEFERRED** — Deliberately postponed; record the reason and revisit conditions.
+
+**Current task totals (21):** 9 IN PROGRESS; 6 IMPLEMENTED — NOT VERIFIED; 5 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
+
+Existing source is evidence of implementation, not proof that a task meets its acceptance criteria. Source inspection alone never qualifies a task as VERIFIED. Record verification evidence on the task: relevant behavior reviewed, platforms covered, and the appropriate validation actually performed with its result. For behavior changes, record runtime or UI validation; where compilation, tests, lint, packaging, or merged-manifest checks apply, record the authorized GitHub Actions workflow and result. For research or planning tasks, record the concrete findings that satisfy the acceptance criteria. Do not claim validation that was not run. Follow the repository's `AGENTS.md`, including its cloud-only Android validation and Git authorization rules.
+
+## Phase 1 — Polish Existing Functionality
+
+**Objective:** Make practical, noticeable improvements to everyday flows while preserving existing behavior. This phase is the first priority.
+
+### P1-01 — Search experience improvements
+
+**Status:** IMPLEMENTED — NOT VERIFIED
+**Description:** Improve the existing library search on mobile and Android TV: clear or modify queries easily, explain empty results and search scope, preserve useful query state when navigating back, and support keyboard and remote interaction.
+**Acceptance criteria:** Users can understand what is being searched; no-match results are explicit and offer a clear recovery path; query control is easy to discover; search state behaves appropriately on return; existing results and navigation remain intact on mobile and TV.
+**Dependencies/blockers:** Extend existing search screens, view models, and query path; review both platform implementations before changing behavior.
+**Audit and implementation evidence:** Mobile search retains the query when returning to the screen, offers a labeled clear control, describes the search scope, and shows an actionable no-results message. TV search names its scope and displays a focusable no-results row after an empty completed query. Existing search routes and paging remain in place. Runtime behavior, accessibility focus, and cloud validation have not been verified.
+
+### P1-02 — Library setup and indexing experience
+
+**Status:** IN PROGRESS
+**Description:** Clarify empty-library setup, indexing progress/completion, storage problems, folder selection, retry/rescan, and failure feedback using existing indexing and storage mechanisms.
+**Acceptance criteria:** Users can distinguish an empty library, indexing, and unavailable storage; setup and recovery actions are clear; progress/failure is useful where supported; existing scanner and storage mechanisms are reused without adding a duplicate scanner.
+**Dependencies/blockers:** Trace current indexing, pending-operation monitoring, mobile/TV folder pickers, and storage providers.
+**Audit and implementation evidence:** The mobile empty-library screen now distinguishes active indexing from a completed empty result and shows progress while indexing. TV home exposes indexing status while an operation is active and retains folder selection and rescan/stop controls. Current operation monitoring does not provide a terminal failure or revoked-storage state for these screens, so the complete acceptance criteria are not yet met. Runtime behavior and cloud validation have not been verified.
+
+### P1-03 — Game context menu improvements
+
+**Status:** IMPLEMENTED — NOT VERIFIED
+**Description:** Improve discoverability, organization, labels, icons, feedback, and parity of existing favorite, rename, custom-cover, and other game actions. Keep TV remote navigation accessible.
+**Acceptance criteria:** Common existing actions are easy to locate and behave consistently; existing handlers/managers are reused; mobile and TV action parity and remote navigation are reviewed.
+**Dependencies/blockers:** Review mobile context actions, shared interactor, TV game presenter/menu, and existing handlers.
+**Audit and implementation evidence:** Mobile retains launch/restart, favorite, shortcut, custom name, and artwork actions, with replacement available alongside removal. TV context menus now expose favorite, rename/remove name, and add/replace/remove artwork through existing managers; database and cover operations report outcomes. Remote navigation and runtime behavior have not been verified.
+
+### P1-04 — Custom cover experience
+
+**Status:** IMPLEMENTED — NOT VERIFIED
+**Description:** Make the selected custom cover apparent, improve success/failure feedback and replacement/reset clarity, and check caching and presentation across cards, lists, and TV.
+**Acceptance criteria:** Covers display consistently; users can tell a custom cover is selected and can replace or reset it clearly; success and failure leave understandable UI state; persistence and storage behavior remain intact across supported presentations.
+**Dependencies/blockers:** Reuse the current custom-cover manager and database field; inspect image loading/refresh behavior on mobile and TV.
+**Audit and implementation evidence:** Mobile can add, replace, and remove custom covers; the incorrect persistable-grant attempt on the `GetContent` result was removed because the existing manager copies the selected image. TV uses `OpenDocument` and the same manager. Cover changes now report success or failure. Presentation refresh and persistence behavior have not been runtime-verified.
+
+### P1-05 — Game launch error recovery
+
+**Status:** IMPLEMENTED — NOT VERIFIED
+**Description:** Improve messages and next steps for typed launch/compatibility errors, especially missing BIOS and unavailable or incompatible cores, while retaining diagnostics.
+**Acceptance criteria:** Errors distinguish recoverable setup issues from serious failures, explain the issue and relevant next step, link to settings where supported, retain diagnostics, and preserve launch behavior unless a focused change is needed.
+**Dependencies/blockers:** Trace `GameLoaderError`, launch handling, BIOS/core settings, and mobile/TV presentation.
+**Audit and implementation evidence:** Existing typed launch errors and diagnostic reporting are retained. Missing-BIOS guidance now points to the system directory checked by `BiosManager` instead of the ROM directory, in the base resource and translated resources that define this message. Settings deep-link remediation and launch recovery were not added; runtime error paths and cloud validation remain unverified.
+
+### P1-06 — Save-state user experience
+
+**Status:** IMPLEMENTED — NOT VERIFIED
+**Description:** Clarify save-state slots and previews, distinguish save from load, communicate overwrite implications, and improve completion/failure feedback on mobile and TV.
+**Acceptance criteria:** Slot identity and preview are understandable; save/load actions are distinct; overwrite risk is clear; successful and failed operations provide reliable feedback; storage and management behavior remain intact on both platforms.
+**Dependencies/blockers:** Reuse existing state managers and inspect operation handlers and both game-menu UIs.
+**Audit and implementation evidence:** The mobile slot screen distinguishes save from load, labels existing previews for accessibility, and warns when saving will replace a populated slot. Save/load operations now give explicit success and failure feedback, including empty/unavailable slots. The TV save preference summary warns about replacement. Runtime behavior and cloud validation have not been verified.
+
+## Phase 2 — Visual Polish and Quality of Life
+
+**Objective:** Refine Junebug's existing design and platform behavior without replacing its identity.
+
+### P2-01 — Android TV navigation and focus
+
+**Status:** IN PROGRESS
+**Description:** Review D-pad focus order and states, screen transitions, contextual actions, back behavior, input configuration, and consistency with mobile functionality.
+**Acceptance criteria:** TV flows are discoverable and usable by remote/controller; focused and selected states are clear; navigation/back behavior is coherent; TV-specific interaction remains deliberate.
+**Dependencies/blockers:** Review existing Leanback fragments, presenters, preferences, and controller/input flows.
+**Audit evidence:** Dedicated TV screens and Leanback flows exist; a systematic focus and navigation review has not been completed.
+
+### P2-02 — Storage and SAF recovery
+
+**Status:** IN PROGRESS
+**Description:** Improve recovery when persisted folder access is revoked or storage becomes unavailable, and clarify folder-picker and permission outcomes.
+**Acceptance criteria:** Storage failure is distinguishable from an empty directory; recovery routes are clear; SAF grants and existing library/game-loading behavior are preserved; external storage loss is handled safely.
+**Dependencies/blockers:** Build on existing storage providers, persisted URI grants, folder pickers, and indexing; avoid introducing another storage path.
+**Audit evidence:** SAF/local providers and mobile/TV folder-picker flows exist. Revocation and unavailable-storage messaging need focused audit.
+
+### P2-03 — Save synchronization presentation
+
+**Status:** IN PROGRESS
+**Description:** Clarify sync availability by edition, configuration/enabled state, recent outcomes where available, and error/conflict messaging.
+**Acceptance criteria:** Users can tell whether sync is supported, configured, and enabled; recent outcomes and failures/conflicts are useful where data exists; no-op/free and Play behavior remain accurate.
+**Dependencies/blockers:** Reuse shared save-sync abstraction and review both flavor implementations plus mobile and TV settings.
+**Audit evidence:** Shared preferences and free/Play implementations exist. Recent outcomes and conflict/error presentation remain to be assessed.
+
+### P2-04 — Game library organization
+
+**Status:** IN PROGRESS
+**Description:** Review sorting, viewing modes, property filters, favorites, missing artwork, system browsing, and large-library navigation.
+**Acceptance criteria:** Useful organization controls are clear and work across applicable screens; existing database/query functionality is reused; large collections remain navigable.
+**Dependencies/blockers:** Audit existing DAOs, routes, and mobile/TV browsing before proposing query or schema changes.
+**Audit evidence:** Systems, favorites, search, and home groupings exist. The broader sort/filter set in the original plan was not found in the audited routes.
+
+### P2-05 — Metadata and artwork management
+
+**Status:** IN PROGRESS
+**Description:** Investigate targeted metadata refresh, artwork retrieval failure/retry, caching, and consistency.
+**Acceptance criteria:** Existing retrieval paths are reused; retry/failure behavior is clear; refresh is targeted where supported; artwork and metadata remain consistent without a second retrieval pipeline.
+**Dependencies/blockers:** First map current metadata providers, artwork storage, and cache behavior; do not introduce a parallel pipeline.
+**Audit evidence:** Existing metadata and cover infrastructure exists; targeted refresh and caching behavior need a focused audit.
+
+### P2-06 — Application-wide visual consistency
+
+**Status:** IN PROGRESS
+**Description:** Review cards, covers, typography, spacing, icons, contrast, controls, dialogs, menus, loading/empty/error states, and transitions across mobile and TV.
+**Acceptance criteria:** Focused changes preserve Junebug's visual identity, improve measured inconsistencies, and respect platform interaction/accessibility needs.
+**Dependencies/blockers:** Use existing shared components and theme; treat `ui-reference-assets/` as visual references only.
+**Audit evidence:** Shared Compose components/theme and a separate TV presentation exist. This remains a review area, not a verified completed task.
+
+## Phase 3 — New Features and Frontend Enhancements
+
+**Objective:** Add useful capabilities that fit existing architecture and can be reviewed independently.
+
+### P3-01 — Recently played games
+
+**Status:** IMPLEMENTED — NOT VERIFIED
+**Description:** Record last-played activity and show/relaunch recently played games on mobile and Android TV.
+**Acceptance criteria:** Last-played activity is recorded reliably; recent games are ordered and relaunchable; mobile and TV presentations use existing game data where sufficient; no unnecessary database change is introduced.
+**Dependencies/blockers:** Existing `lastPlayedAt` data and game DAO queries are present. Confirm behavior through authorized validation before marking verified.
+**Audit evidence:** Successful game completion updates `lastPlayedAt`; DAO recent queries and home recent sections exist for mobile and TV. Source inspection only; runtime/CI verification not performed.
+
+### P3-02 — Dedicated game information view
+
+**Status:** NOT STARTED
+**Description:** Explore a richer game information screen with title, system, cover, available metadata, favorite state, management actions, and launch action.
+**Acceptance criteria:** The view presents only information available from current metadata sources; relevant management and launch actions are accessible; mobile and TV experiences are considered.
+**Dependencies/blockers:** Audit metadata availability and existing navigation/context actions before defining scope; avoid inventing data or duplicating actions.
+
+### P3-03 — Library health overview
+
+**Status:** NOT STARTED
+**Description:** Consider an optional overview of indexed game count, represented systems, missing artwork, games requiring attention, and metadata issues.
+**Acceptance criteria:** Counts and issue indicators use existing library data; no unnecessary background processing is added; mobile and TV suitability is assessed.
+**Dependencies/blockers:** Establish which signals are already queryable before proposing database or background work.
+
+### P3-04 — System readiness information
+
+**Status:** NOT STARTED
+**Description:** Investigate a pre-launch view of available cores, required BIOS, supported formats, and configuration warnings.
+**Acceptance criteria:** Readiness uses existing core/BIOS detection; warnings are accurate and actionable; the view does not duplicate detection or promise unsupported compatibility.
+**Dependencies/blockers:** Build on existing core selection, system configuration, and BIOS detection; review launch errors and mobile/TV affordances.
+**Audit evidence:** Core selection and BIOS detection/settings exist separately. They are not a unified readiness feature, and the audit found no implementation of the pre-launch view.
+
+### P3-05 — External emulator integration
+
+**Status:** IN PROGRESS
+**Description:** Review supported external emulator targets, intent construction, failure handling, return-to-Junebug behavior, and user-facing compatibility information.
+**Acceptance criteria:** Supported targets and limitations are described accurately; failures and return behavior are handled clearly; no universal third-party compatibility is promised.
+**Dependencies/blockers:** Trace existing external launcher and game completion handling before changing intents or lifecycle behavior.
+**Audit evidence:** An external launcher activity exists; compatibility and recovery behavior need a focused review.
+
+## Phase 4 — Major Functionality and Longer-Term Development
+
+**Objective:** Plan substantial projects separately and protect existing data and compatibility.
+
+### P4-01 — Portable save backup and restore
+
+**Status:** NOT STARTED
+**Description:** Plan a portable ZIP backup/import workflow for saves and states, with manifest/game identification, validation, staged restore, conflict resolution, and safe failure recovery. This is separate from cloud sync.
+**Acceptance criteria:** Archives are validated before restore; restoration is staged and recoverable; conflicts require user-controlled resolution; valuable progress is never silently overwritten; mobile and TV workflows are considered.
+**Dependencies/blockers:** Requires a defined archive format and data-integrity design; inspect current save/state managers and storage abstraction first.
+
+### P4-02 — RetroAchievements
+
+**Status:** NOT STARTED
+**Description:** Investigate and plan account authentication, secure credential handling, session management, game identification, achievement retrieval/unlocks/presentation, notifications, leaderboards, and rich presence.
+**Acceptance criteria:** Supported runtime/core capabilities and service requirements are established before implementation commitments; credentials are handled securely; mobile and TV experiences and limitations are defined.
+**Dependencies/blockers:** Requires technical feasibility research across LibretroDroid and supported cores; treat as a substantial independent project.
+
+### P4-03 — Broader emulator support
+
+**Status:** IN PROGRESS
+**Description:** Continue improving supported systems, core availability/compatibility, BIOS requirements, file formats, metadata accuracy, and launch reliability.
+**Acceptance criteria:** Each support claim is accurate for its system/core/version/ABI and relevant BIOS/formats; compatibility and gameplay reliability take priority over advertised system count.
+**Dependencies/blockers:** Trace system/core configuration, delivery, native artifacts, and user-facing setup; preserve runtime identifiers.
+**Audit evidence:** Existing system/core configuration, BIOS checks, and core delivery paths are present. This ongoing area requires specific follow-up items and evidence.
+
+### P4-04 — Netplay
+
+**Status:** BLOCKED
+**Description:** Establish feasibility, supported cores, networking requirements, limitations, and user experience before proposing implementation.
+**Acceptance criteria:** A technical approach identifies runtime/core support and compatibility limits; no implementation begins before feasibility is established.
+**Dependencies/blockers:** Blocked on technical feasibility with the current emulator runtime and cores. No supported approach was established in the source audit.
+
+## Sequencing and dependencies
+
+Recommended order is Phase 1, then Phase 2, then Phase 3, then Phase 4. This is guidance rather than a rule that every task must finish before another starts. Resolve dependencies and regression risk explicitly:
+
+1. Prioritize Phase 1 usability and recovery gaps, starting with search, then library setup/indexing and game actions; custom covers, launch recovery, and save-state work can follow as independently scoped tasks.
+2. Phase 2 should reuse the established behavior and shared storage, save, query, theme, and platform implementations. Audit mobile and TV separately where interaction differs.
+3. Recently played builds on existing game timestamps and queries. Game information, health overview, and system readiness depend on confirming available metadata and existing domain signals before designing new persistence or background work.
+4. Portable restore requires data-integrity and conflict design. RetroAchievements and netplay require runtime/core feasibility research first. These projects must not disrupt smaller improvements without a deliberate prioritization decision.
+
+## Newly discovered work
+
+Add newly discovered tasks here as concise entries with an identifier, description, status, acceptance criteria, and dependencies/blockers. Do not silently expand an existing task; keep related follow-up work separate and assign the next available `DISC-##` identifier. No additional tasks have been recorded yet.
+
+## Change history
+
+- **2026-12-20** — Implemented Phase 1 search, context-menu/custom-cover, launch-error guidance, and save-state improvements. Library setup/indexing remains IN PROGRESS because terminal indexing failure and revoked-storage recovery are not exposed by the current operation-monitoring APIs. No task is VERIFIED; source-only review and non-build checks do not establish runtime validation.
+- **2026-12-20** — Created the tracked roadmap from the user-provided four-phase development and product improvement plan. Added task identifiers and statuses based on the repository source audit; no task was marked VERIFIED because this work did not run feature validation.

@@ -86,7 +86,7 @@
     <string name="home_microphone_title">Microfoon inschakelen</string>
     <string name="home_microphone_message">Nintendo DS spellen kunnen de microfoon gebruiken om enkele functies te bieden.</string>
     <string name="home_microphone_action">Inschakelen</string>
-    <string name="home_empty_title">Selecteer ROM-map</string>
+    <string name="home_empty_title">Selecteer systeemmap</string>
     <string name="home_empty_message">Junebug moet een map met ROM-bestanden scannen.\nDit kan enkele minuten duren.</string>
     <string name="home_empty_action">Selecteer map</string>
     <string name="home_notification_desmume_deprecated_title">DeSmuME gaat binnenkort met pensioen</string>

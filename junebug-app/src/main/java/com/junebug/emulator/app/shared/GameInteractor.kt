@@ -21,6 +21,7 @@ class GameInteractor(
     private val shortcutsGenerator: ShortcutsGenerator,
     private val gameLauncher: GameLauncher,
     private val customCoverManager: CustomCoverManager,
+    private val onPickCustomCover: (Game) -> Unit = {},
 ) {
     fun onGamePlay(game: Game) {
         if (!ensureNotBusy()) {
@@ -40,13 +41,18 @@ class GameInteractor(
         game: Game,
         isFavorite: Boolean,
     ) {
-        launchAction {
+        launchAction(
+            successMessageRes = R.string.game_interactor_action_succeeded,
+            failureMessageRes = R.string.game_interactor_action_failed,
+        ) {
             junebugDb.gameDao().updateFavorite(game.id, isFavorite)
         }
     }
 
     fun onCreateShortcut(game: Game) {
-        launchAction {
+        launchAction(
+            failureMessageRes = R.string.game_interactor_action_failed,
+        ) {
             shortcutsGenerator.pinShortcutForGame(game)
         }
     }
@@ -59,13 +65,19 @@ class GameInteractor(
         game: Game,
         customName: String,
     ) {
-        launchAction {
+        launchAction(
+            successMessageRes = R.string.game_interactor_action_succeeded,
+            failureMessageRes = R.string.game_interactor_action_failed,
+        ) {
             junebugDb.gameDao().updateCustomName(game.id, customName)
         }
     }
 
     fun onClearCustomName(game: Game) {
-        launchAction {
+        launchAction(
+            successMessageRes = R.string.game_interactor_action_succeeded,
+            failureMessageRes = R.string.game_interactor_action_failed,
+        ) {
             junebugDb.gameDao().updateCustomName(game.id, null)
         }
     }
@@ -79,7 +91,10 @@ class GameInteractor(
         game: Game,
         sourceUri: String,
     ) {
-        launchAction(R.string.game_interactor_custom_cover_failed) {
+        launchAction(
+            successMessageRes = R.string.game_interactor_custom_cover_updated,
+            failureMessageRes = R.string.game_interactor_custom_cover_failed,
+        ) {
             customCoverManager.replaceCover(game.id, Uri.parse(sourceUri)) { localUri ->
                 junebugDb.gameDao().updateCustomCoverUri(game.id, localUri)
             }
@@ -91,20 +106,29 @@ class GameInteractor(
      * clears the database field.
      */
     fun onClearCustomCoverUri(game: Game) {
-        launchAction {
+        launchAction(
+            successMessageRes = R.string.game_interactor_custom_cover_updated,
+            failureMessageRes = R.string.game_interactor_custom_cover_failed,
+        ) {
             customCoverManager.clearCover(game.id) {
                 junebugDb.gameDao().updateCustomCoverUri(game.id, null)
             }
         }
     }
 
+    fun onPickCustomCover(game: Game) {
+        onPickCustomCover.invoke(game)
+    }
+
     private fun launchAction(
+        successMessageRes: Int? = null,
         failureMessageRes: Int? = null,
         block: suspend () -> Unit,
     ) {
         activity.lifecycleScope.launch {
             try {
                 block()
+                successMessageRes?.let { activity.activity().displayToast(it) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

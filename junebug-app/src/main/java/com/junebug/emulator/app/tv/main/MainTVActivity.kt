@@ -32,6 +32,7 @@ import com.junebug.emulator.lib.injection.PerActivity
 import com.junebug.emulator.lib.injection.PerFragment
 import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.db.JunebugDatabase
+import com.junebug.emulator.lib.library.db.entity.Game
 import dagger.Provides
 import dagger.android.ContributesAndroidInjector
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -41,11 +42,28 @@ import javax.inject.Inject
 @OptIn(DelicateCoroutinesApi::class)
 class MainTVActivity : BaseTVActivity(), BusyActivity {
     @Inject
+    lateinit var gameInteractor: GameInteractor
+
+    @Inject
     lateinit var gameLaunchTaskHandler: GameLaunchTaskHandler
 
     var mainViewModel: MainTVViewModel? = null
+    private var pendingCustomCoverGame: Game? = null
+    private val customCoverPicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val game = pendingCustomCoverGame
+            pendingCustomCoverGame = null
+            if (uri != null && game != null) {
+                gameInteractor.onSetCustomCoverUri(game, uri.toString())
+            }
+        }
 
     override fun activity(): Activity = this
+
+    fun pickCustomCover(game: Game) {
+        pendingCustomCoverGame = game
+        customCoverPicker.launch(arrayOf("image/*"))
+    }
 
     override fun isBusy(): Boolean = mainViewModel?.inProgress?.value ?: false
 
@@ -131,7 +149,16 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
                 shortcutsGenerator: ShortcutsGenerator,
                 gameLauncher: GameLauncher,
                 customCoverManager: CustomCoverManager,
-            ) = GameInteractor(activity, junebugDb, true, shortcutsGenerator, gameLauncher, customCoverManager)
+            ) =
+                GameInteractor(
+                    activity,
+                    junebugDb,
+                    true,
+                    shortcutsGenerator,
+                    gameLauncher,
+                    customCoverManager,
+                    activity::pickCustomCover,
+                )
         }
     }
 }
