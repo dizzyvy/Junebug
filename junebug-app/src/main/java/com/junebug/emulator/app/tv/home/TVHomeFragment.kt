@@ -150,7 +150,11 @@ class TVHomeFragment : BrowseSupportFragment() {
             ?.setItems(viewState.metaSystems, LEANBACK_SYSTEM_DIFF_CALLBACK)
 
         findAdapterById<ArrayObjectAdapter>(SETTINGS_ADAPTER)?.setItems(
-            buildSettingsRowItems(viewState.indexInProgress, viewState.scanInProgress),
+            buildSettingsRowItems(
+                viewState.indexInProgress,
+                viewState.scanInProgress,
+                viewState.scanFailed && !viewState.indexInProgress,
+            ),
             LEANBACK_SETTING_DIFF_CALLBACK,
         )
     }
@@ -204,7 +208,7 @@ class TVHomeFragment : BrowseSupportFragment() {
 
         val settingsItems = ArrayObjectAdapter(SettingPresenter(cardSize, settingsCardPadding))
         settingsItems.setItems(
-            buildSettingsRowItems(indexInProgress = false, scanInProgress = false),
+            buildSettingsRowItems(indexInProgress = false, scanInProgress = false, scanFailed = false),
             LEANBACK_SETTING_DIFF_CALLBACK,
         )
         val settingsTitle = resources.getString(R.string.tv_home_section_settings)
@@ -216,8 +220,12 @@ class TVHomeFragment : BrowseSupportFragment() {
     private fun buildSettingsRowItems(
         indexInProgress: Boolean,
         scanInProgress: Boolean,
+        scanFailed: Boolean,
     ): List<TVSetting> {
         return mutableListOf<TVSetting>().apply {
+            if (scanFailed) {
+                add(TVSetting(TVSettingType.INDEX_FAILED, false))
+            }
             if (indexInProgress) {
                 add(TVSetting(TVSettingType.INDEXING, false))
             }

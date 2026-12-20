@@ -54,23 +54,15 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
     private fun traverseDirectoryEntries(rootUri: Uri): Flow<List<BaseStorageFile>> =
         flow {
             val directoryDocumentIds = mutableListOf<String>()
-            DocumentsContract.getTreeDocumentId(rootUri)?.let { directoryDocumentIds.add(it) }
+            val rootDocumentId =
+                DocumentsContract.getTreeDocumentId(rootUri)
+                    ?: throw IllegalStateException("Storage provider did not return a tree document ID")
+            directoryDocumentIds.add(rootDocumentId)
 
             while (directoryDocumentIds.isNotEmpty()) {
                 val currentDirectoryDocumentId = directoryDocumentIds.removeAt(0)
 
-                val result =
-                    runCatching {
-                        listBaseStorageFiles(rootUri, currentDirectoryDocumentId)
-                    }
-                if (result.isFailure) {
-                    Timber.e(result.exceptionOrNull(), "Error while listing files")
-                }
-
-                val (files, directories) =
-                    result.getOrDefault(
-                        listOf<BaseStorageFile>() to listOf<String>(),
-                    )
+                val (files, directories) = listBaseStorageFiles(rootUri, currentDirectoryDocumentId)
 
                 emit(files)
                 directoryDocumentIds.addAll(directories)
@@ -95,7 +87,10 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
                 DocumentsContract.Document.COLUMN_SIZE,
                 DocumentsContract.Document.COLUMN_MIME_TYPE,
             )
-        context.contentResolver.query(childrenUri, projection, null, null, null)?.use {
+        val cursor =
+            context.contentResolver.query(childrenUri, projection, null, null, null)
+                ?: throw IllegalStateException("Storage provider did not return a directory listing")
+        cursor.use {
             while (it.moveToNext()) {
                 val documentId = it.getString(0)
                 val documentName = it.getString(1)

@@ -112,7 +112,15 @@ private fun HomeScreen(
         AnimatedVisibility(state.showNoGamesCard && state.indexInProgress) {
             HomeIndexingNotification()
         }
-        AnimatedVisibility(state.showNoGamesCard && !state.indexInProgress) {
+        AnimatedVisibility(state.indexFailed && !state.indexInProgress) {
+            HomeNotification(
+                titleId = R.string.library_index_failed_title,
+                messageId = R.string.library_index_failed_message,
+                actionId = R.string.library_index_failed_action,
+                onAction = onSetDirectoryClicked,
+            )
+        }
+        AnimatedVisibility(state.showNoGamesCard && !state.indexInProgress && !state.indexFailed) {
             HomeNotification(
                 titleId = R.string.home_empty_title,
                 messageId = R.string.home_empty_message,

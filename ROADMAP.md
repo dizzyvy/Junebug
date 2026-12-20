@@ -19,7 +19,7 @@ This roadmap turns the product improvement plan into a tracked sequence of indep
 - **BLOCKED** — Work cannot proceed until a stated technical or external dependency is resolved.
 - **DEFERRED** — Deliberately postponed; record the reason and revisit conditions.
 
-**Current task totals (21):** 9 IN PROGRESS; 6 IMPLEMENTED — NOT VERIFIED; 5 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
+**Current task totals (21):** 8 IN PROGRESS; 7 IMPLEMENTED — NOT VERIFIED; 5 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
 
 Existing source is evidence of implementation, not proof that a task meets its acceptance criteria. Source inspection alone never qualifies a task as VERIFIED. Record verification evidence on the task: relevant behavior reviewed, platforms covered, and the appropriate validation actually performed with its result. For behavior changes, record runtime or UI validation; where compilation, tests, lint, packaging, or merged-manifest checks apply, record the authorized GitHub Actions workflow and result. For research or planning tasks, record the concrete findings that satisfy the acceptance criteria. Do not claim validation that was not run. Follow the repository's `AGENTS.md`, including its cloud-only Android validation and Git authorization rules.
 
@@ -37,11 +37,11 @@ Existing source is evidence of implementation, not proof that a task meets its a
 
 ### P1-02 — Library setup and indexing experience
 
-**Status:** IN PROGRESS
+**Status:** IMPLEMENTED — NOT VERIFIED
 **Description:** Clarify empty-library setup, indexing progress/completion, storage problems, folder selection, retry/rescan, and failure feedback using existing indexing and storage mechanisms.
 **Acceptance criteria:** Users can distinguish an empty library, indexing, and unavailable storage; setup and recovery actions are clear; progress/failure is useful where supported; existing scanner and storage mechanisms are reused without adding a duplicate scanner.
 **Dependencies/blockers:** Trace current indexing, pending-operation monitoring, mobile/TV folder pickers, and storage providers.
-**Audit and implementation evidence:** The mobile empty-library screen now distinguishes active indexing from a completed empty result and shows progress while indexing. TV home exposes indexing status while an operation is active and retains folder selection and rescan/stop controls. Current operation monitoring does not provide a terminal failure or revoked-storage state for these screens, so the complete acceptance criteria are not yet met. Runtime behavior and cloud validation have not been verified.
+**Audit and implementation evidence:** Mobile distinguishes active indexing, completed empty results, and terminal indexing failure, with folder recovery on failure. TV exposes active and failed indexing status alongside rescan and folder selection. SAF listing errors and invalid tree/document-listing responses now propagate into the existing worker retry/failure path instead of appearing as empty folders. This addresses revoked or unavailable storage without adding a scanner. Runtime behavior and cloud validation have not been verified.
 
 ### P1-03 — Game context menu improvements
 
@@ -217,5 +217,5 @@ Add newly discovered tasks here as concise entries with an identifier, descripti
 
 ## Change history
 
-- **2026-12-20** — Implemented Phase 1 search, context-menu/custom-cover, launch-error guidance, and save-state improvements. Library setup/indexing remains IN PROGRESS because terminal indexing failure and revoked-storage recovery are not exposed by the current operation-monitoring APIs. No task is VERIFIED; source-only review and non-build checks do not establish runtime validation.
+- **2026-12-20** — Implemented Phase 1 search, library setup/indexing, context-menu/custom-cover, launch-error guidance, and save-state improvements. Source-only review, `git diff --check`, and XML parsing passed; the GitHub Actions Android APK workflow was dispatched but remains pending. No task is VERIFIED because runtime and cloud validation have not completed.
 - **2026-12-20** — Created the tracked roadmap from the user-provided four-phase development and product improvement plan. Added task identifiers and statuses based on the repository source audit; no task was marked VERIFIED because this work did not run feature validation.

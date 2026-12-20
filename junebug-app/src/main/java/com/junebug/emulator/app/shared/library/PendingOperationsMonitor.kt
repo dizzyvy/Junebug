@@ -34,6 +34,12 @@ class PendingOperationsMonitor(private val appContext: Context) {
         return operationsInProgress(Operation.LIBRARY_INDEX)
     }
 
+    fun directoryScanFailed(): Flow<Boolean> {
+        return WorkManager.getInstance(appContext)
+            .getWorkInfosForUniqueWorkFlow(Operation.LIBRARY_INDEX.uniqueId)
+            .map { workInfos -> workInfos.any { it.state == WorkInfo.State.FAILED } }
+    }
+
     @OptIn(FlowPreview::class)
     private fun operationsInProgress(vararg operations: Operation): Flow<Boolean> {
         val operationFlows = operations.map { operationInProgress(it) }

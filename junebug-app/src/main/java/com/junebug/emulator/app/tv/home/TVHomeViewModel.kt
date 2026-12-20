@@ -42,6 +42,7 @@ class TVHomeViewModel(junebugDb: JunebugDatabase, appContext: Context) : ViewMod
         val metaSystems: List<MetaSystemInfo> = emptyList(),
         val indexInProgress: Boolean = false,
         val scanInProgress: Boolean = false,
+        val scanFailed: Boolean = false,
     )
 
     private val viewStates = MutableStateFlow(HomeViewState())
@@ -56,6 +57,7 @@ class TVHomeViewModel(junebugDb: JunebugDatabase, appContext: Context) : ViewMod
         metaSystems: List<MetaSystemInfo>,
         indexInProgress: Boolean,
         scanInProgress: Boolean,
+        scanFailed: Boolean,
     ): HomeViewState {
         return HomeViewState(
             favoritesGames,
@@ -63,6 +65,7 @@ class TVHomeViewModel(junebugDb: JunebugDatabase, appContext: Context) : ViewMod
             metaSystems,
             indexInProgress,
             scanInProgress,
+            scanFailed,
         )
     }
 
@@ -74,8 +77,17 @@ class TVHomeViewModel(junebugDb: JunebugDatabase, appContext: Context) : ViewMod
                     recentGames(junebugDb),
                     availableSystems(junebugDb, appContext),
                     indexingInProgress(appContext),
-                    directoryScanInProgress(appContext),
-                    ::buildViewState,
+                    combine(directoryScanInProgress(appContext), directoryScanFailed(appContext), ::Pair),
+                    { favorites, recent, systems, indexing, scanState ->
+                        buildViewState(
+                            favorites,
+                            recent,
+                            systems,
+                            indexing,
+                            scanState.first,
+                            scanState.second,
+                        )
+                    },
                 )
 
             uiStatesFlow
@@ -87,6 +99,9 @@ class TVHomeViewModel(junebugDb: JunebugDatabase, appContext: Context) : ViewMod
 
     private fun directoryScanInProgress(appContext: Context) =
         PendingOperationsMonitor(appContext).isDirectoryScanInProgress()
+
+    private fun directoryScanFailed(appContext: Context) =
+        PendingOperationsMonitor(appContext).directoryScanFailed()
 
     private fun indexingInProgress(appContext: Context) =
         PendingOperationsMonitor(appContext).anyLibraryOperationInProgress()

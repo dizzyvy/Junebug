@@ -37,6 +37,10 @@
     <string name="search_no_results">No games found. Clear your search or try another name.</string>
     <string name="search_no_results_title">No matching games</string>
 
+    <string name="library_index_failed_title">Library indexing could not finish</string>
+    <string name="library_index_failed_message">Check that Junebug still has access to your game folder, then choose the folder again or rescan.</string>
+    <string name="library_index_failed_action">Choose game folder</string>
+
     <string name="settings_category_general">General</string>
     <string name="settings_category_input">Input</string>
     <string name="settings_category_misc">Miscellaneous</string>

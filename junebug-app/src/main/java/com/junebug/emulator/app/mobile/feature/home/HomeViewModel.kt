@@ -56,6 +56,7 @@ class HomeViewModel(
         val recentGames: List<Game> = emptyList(),
         val discoveryGames: List<Game> = emptyList(),
         val indexInProgress: Boolean = true,
+        val indexFailed: Boolean = false,
         val showNoNotificationPermissionCard: Boolean = false,
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
@@ -108,6 +109,7 @@ class HomeViewModel(
         recentGames: List<Game>,
         discoveryGames: List<Game>,
         indexInProgress: Boolean,
+        indexFailed: Boolean,
         notificationsPermissionEnabled: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
@@ -119,6 +121,7 @@ class HomeViewModel(
             recentGames = recentGames,
             discoveryGames = discoveryGames,
             indexInProgress = indexInProgress,
+            indexFailed = indexFailed,
             showNoNotificationPermissionCard = !notificationsPermissionEnabled,
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
@@ -133,11 +136,22 @@ class HomeViewModel(
                     favoritesGames(junebugDb),
                     recentGames(junebugDb),
                     discoveryGames(junebugDb),
-                    indexingInProgress(appContext),
+                    combine(indexingInProgress(appContext), indexingFailed(appContext), ::Pair),
                     notificationsPermissionEnabledState,
                     microphoneNotification(junebugDb),
                     desmumeWarningNotification(),
-                    ::buildViewState,
+                    { favorites, recent, discovery, indexState, notifications, microphone, desmume ->
+                        buildViewState(
+                            favorites,
+                            recent,
+                            discovery,
+                            indexState.first,
+                            indexState.second,
+                            notifications,
+                            microphone,
+                            desmume,
+                        )
+                    },
                 )
 
             uiStatesFlow
@@ -149,6 +163,9 @@ class HomeViewModel(
 
     private fun indexingInProgress(appContext: Context) =
         PendingOperationsMonitor(appContext).anyLibraryOperationInProgress()
+
+    private fun indexingFailed(appContext: Context) =
+        PendingOperationsMonitor(appContext).directoryScanFailed()
 
     private fun discoveryGames(junebugDb: JunebugDatabase) =
         junebugDb.gameDao().selectFirstNotPlayed(CAROUSEL_MAX_ITEMS)
