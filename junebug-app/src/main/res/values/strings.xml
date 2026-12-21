@@ -250,6 +250,28 @@
 
     <string name="game_process_another_game_running">Please close the current game before starting another</string>
 
+    <string name="game_info_title">Game information</string>
+    <string name="game_info_open">Game information</string>
+    <string name="game_info_more_actions">More game actions</string>
+    <string name="game_info_unavailable">Game information is unavailable. It may have been removed from the library.</string>
+    <string name="game_info_load_failed">Game information could not be loaded.</string>
+    <string name="game_info_developer">Developer: %1$s</string>
+    <string name="game_info_file">File: %1$s</string>
+    <string name="game_info_last_played">Last played: %1$s</string>
+    <string name="system_readiness_title">System readiness</string>
+    <string name="system_readiness_checking">Checking BIOS files…</string>
+    <string name="system_readiness_selected_core">Selected core: %1$s</string>
+    <string name="system_readiness_formats">Supported file types: %1$s</string>
+    <string name="system_readiness_bios_present">The selected core's required BIOS files are present.</string>
+    <string name="system_readiness_bios_missing">Required BIOS files are missing: %1$s</string>
+    <string name="system_readiness_launch_check">Core availability and device compatibility are checked when you launch the game.</string>
+    <string name="library_health_title">Library health</string>
+    <string name="library_health_open">Library health</string>
+    <string name="library_health_games">Indexed games</string>
+    <string name="library_health_systems">Represented systems</string>
+    <string name="library_health_missing_artwork">Games without artwork</string>
+    <string name="library_health_scope">Counts reflect indexed library records. Missing artwork includes games without either a custom cover or metadata cover; metadata problems beyond artwork are not currently tracked.</string>
+
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Support</string>
     <string name="junebug_help_content"><![CDATA[
@@ -257,6 +279,8 @@
         Copy all your ROMs files into a directory on your device and select it within Junebug. This directory is allowed to have subdirectories. After the scan completes you should see your games.<br/><br/>
         <b>&#8226;Why aren\'t my games detected?</b><br/>
         If your games are compressed, try uncompressing them. If this doesn\'t work try putting ROMs into separate directories, one for each system with the following names: $SYSTEMS.
+        <br/><br/><b>&#8226;Can Junebug launch games in another emulator?</b><br/>
+        Not currently. Junebug uses its built-in libretro cores. Junebug game shortcuts open games in Junebug; they are not third-party emulator integrations.
     ]]></string>
 
     <string name="junebug_crash_disclamer">It looks like the Libretro core has experienced an unexpected issue. If it\'s persistent please try the following:\n

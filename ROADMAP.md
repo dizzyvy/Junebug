@@ -19,7 +19,7 @@ This roadmap turns the product improvement plan into a tracked sequence of indep
 - **BLOCKED** — Work cannot proceed until a stated technical or external dependency is resolved.
 - **DEFERRED** — Deliberately postponed; record the reason and revisit conditions.
 
-**Current task totals (21):** 2 IN PROGRESS; 13 IMPLEMENTED — NOT VERIFIED; 5 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
+**Current task totals (21):** 1 IN PROGRESS; 17 IMPLEMENTED — NOT VERIFIED; 2 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
 
 Existing source is evidence of implementation, not proof that a task meets its acceptance criteria. Source inspection alone never qualifies a task as VERIFIED. Record verification evidence on the task: relevant behavior reviewed, platforms covered, and the appropriate validation actually performed with its result. For behavior changes, record runtime or UI validation; where compilation, tests, lint, packaging, or merged-manifest checks apply, record the authorized GitHub Actions workflow and result. For research or planning tasks, record the concrete findings that satisfy the acceptance criteria. Do not claim validation that was not run. Follow the repository's `AGENTS.md`, including its cloud-only Android validation and Git authorization rules.
 
@@ -109,7 +109,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Review sorting, viewing modes, property filters, favorites, missing artwork, system browsing, and large-library navigation.
 **Acceptance criteria:** Useful organization controls are clear and work across applicable screens; existing database/query functionality is reused; large collections remain navigable.
 **Dependencies/blockers:** Audit existing DAOs, routes, and mobile/TV browsing before proposing query or schema changes.
-**Audit and implementation evidence:** The mobile game list now supports title/recent-play sorting, list/grid modes, favorites/missing-artwork filters, and filtered empty/error recovery states. A Room paging query applies the filters and stable ordering without a schema change; grid cards retain an accessible favorite action. Android APK workflow run #51 passed free and Play package compilation and ABI validation. Touch, accessibility, large-library paging, state restoration, and TV behavior still need runtime checks.
+**Audit and implementation evidence:** The mobile game list supports title/recent-play sorting, list/grid modes, favorites/missing-artwork filters, and filtered empty/error recovery states. Paging append loading now retains loaded games and shows a footer spinner; append failures show an inline message and accessible Retry action in both list and grid, invoking Paging 3 retry. Grid footer spans all columns. Android APK workflow run #51 predates this follow-up; the current append changes need a fresh cloud build. Append loading/failure/retry and large-library behavior remain in the final runtime verification backlog.
 
 ### P2-05 — Metadata and artwork management
 
@@ -117,7 +117,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Investigate targeted metadata refresh, artwork retrieval failure/retry, caching, and consistency.
 **Acceptance criteria:** Existing retrieval paths are reused; retry/failure behavior is clear; refresh is targeted where supported; artwork and metadata remain consistent without a second retrieval pipeline.
 **Dependencies/blockers:** First map current metadata providers, artwork storage, and cache behavior; do not introduce a parallel pipeline.
-**Audit and implementation evidence:** Existing metadata indexing and Coil artwork loading remain the retrieval paths. Failed thumbnail responses now have a five-minute cooldown before a later request can retry, avoiding permanent failure caching. There is no targeted metadata refresh API in the current architecture, so refresh remains limited by existing library indexing. Android APK workflow run #51 passed free and Play package compilation. Network failure and retry timing still need runtime validation. The cooldown does not schedule a new request for an image already displaying its fallback.
+**Audit and implementation evidence:** Existing metadata indexing and Coil artwork loading remain the retrieval paths. The five-minute interceptor was removed because expiry did not schedule a new request and repeated requests during the cooldown were suppressed. Coil's existing cache/request policy now handles subsequent explicit or naturally reissued requests; an image already showing fallback is not automatically retried. No targeted metadata refresh API exists, so refresh remains limited by existing library indexing. This removal needs a fresh cloud build; artwork failure/re-request behavior remains in the final runtime verification backlog.
 
 ### P2-06 — Application-wide visual consistency
 
@@ -137,37 +137,39 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Record last-played activity and show/relaunch recently played games on mobile and Android TV.
 **Acceptance criteria:** Last-played activity is recorded reliably; recent games are ordered and relaunchable; mobile and TV presentations use existing game data where sufficient; no unnecessary database change is introduced.
 **Dependencies/blockers:** Existing `lastPlayedAt` data and game DAO queries are present. Confirm behavior through authorized validation before marking verified.
-**Audit evidence:** Successful game completion updates `lastPlayedAt`; DAO recent queries and home recent sections exist for mobile and TV. Source inspection only; runtime/CI verification not performed.
+**Audit evidence:** Successful game completion updates `lastPlayedAt`; DAO recent queries and home recent sections exist for mobile and TV. Android APK workflow run #51 passed package compilation, but recency ordering and relaunch remain in the final runtime verification backlog.
 
 ### P3-02 — Dedicated game information view
 
-**Status:** NOT STARTED
+**Status:** IMPLEMENTED — NOT VERIFIED
 **Description:** Explore a richer game information screen with title, system, cover, available metadata, favorite state, management actions, and launch action.
 **Acceptance criteria:** The view presents only information available from current metadata sources; relevant management and launch actions are accessible; mobile and TV experiences are considered.
 **Dependencies/blockers:** Audit metadata availability and existing navigation/context actions before defining scope; avoid inventing data or duplicating actions.
+**Audit and implementation evidence:** Mobile game context actions open a dedicated information route showing stored title, system, developer when present, source filename, last-played timestamp when present, and current cover through the existing image loader. The view reuses existing play and favorite actions and provides loading, missing-record, and retryable load-error states. Android TV's existing game context menu opens a metadata summary dialog while keeping its current actions. No new metadata source or persistence was added. Navigation and presentation remain unverified at runtime.
 
 ### P3-03 — Library health overview
 
-**Status:** NOT STARTED
+**Status:** IMPLEMENTED — NOT VERIFIED
 **Description:** Consider an optional overview of indexed game count, represented systems, missing artwork, games requiring attention, and metadata issues.
 **Acceptance criteria:** Counts and issue indicators use existing library data; no unnecessary background processing is added; mobile and TV suitability is assessed.
 **Dependencies/blockers:** Establish which signals are already queryable before proposing database or background work.
+**Audit and implementation evidence:** A reactive Room aggregate reports indexed game count, distinct represented systems, and records without either a custom or metadata cover. It updates from existing games-table invalidation without a new scan or schema change. The screen is linked from mobile Systems and remains available when the library is empty. TV suitability was reviewed; no separate dashboard was added because the compact library summary complements existing TV system and recent/favorite collections. Counts reflect stored artwork URIs, not file reachability, and broader metadata issues are not currently tracked. Runtime count accuracy and navigation remain unverified.
 
 ### P3-04 — System readiness information
 
-**Status:** NOT STARTED
+**Status:** IMPLEMENTED — NOT VERIFIED
 **Description:** Investigate a pre-launch view of available cores, required BIOS, supported formats, and configuration warnings.
 **Acceptance criteria:** Readiness uses existing core/BIOS detection; warnings are accurate and actionable; the view does not duplicate detection or promise unsupported compatibility.
 **Dependencies/blockers:** Build on existing core selection, system configuration, and BIOS detection; review launch errors and mobile/TV affordances.
-**Audit evidence:** Core selection and BIOS detection/settings exist separately. They are not a unified readiness feature, and the audit found no implementation of the pre-launch view.
+**Audit and implementation evidence:** The mobile game information view adds a per-game pre-launch summary using the selected `SystemCoreConfig`, existing supported extensions, and `BiosManager.getMissingBiosFiles` for the current game (including regional BIOS matching). It links to BIOS and core settings when relevant and explicitly states core installation/device compatibility are checked at launch rather than promising readiness. Android TV exposes the same system information in the existing game settings menu; that menu is reached in-game, so only mobile has a pre-launch route. Runtime state and focus checks remain unverified.
 
 ### P3-05 — External emulator integration
 
-**Status:** IN PROGRESS
+**Status:** IMPLEMENTED — NOT VERIFIED
 **Description:** Review supported external emulator targets, intent construction, failure handling, return-to-Junebug behavior, and user-facing compatibility information.
 **Acceptance criteria:** Supported targets and limitations are described accurately; failures and return behavior are handled clearly; no universal third-party compatibility is promised.
 **Dependencies/blockers:** Trace existing external launcher and game completion handling before changing intents or lifecycle behavior.
-**Audit evidence:** An external launcher activity exists; compatibility and recovery behavior need a focused review.
+**Audit and implementation evidence:** `ExternalGameLauncherActivity` handles Junebug's own `junebug://<appId>/play-game/id/...` shortcut, not third-party emulator integration; no supported third-party target or intent protocol is configured. Its launch failure path displays an error and finishes back to Junebug. The in-app Help now states the built-in-core/shortcut limitation. No package-name assumptions or changes to normal launch behavior were introduced. User-facing Help and shortcut/error return behavior remain unverified at runtime.
 
 ## Phase 4 — Major Functionality and Longer-Term Development
 
@@ -215,8 +217,24 @@ Recommended order is Phase 1, then Phase 2, then Phase 3, then Phase 4. This is 
 
 Add newly discovered tasks here as concise entries with an identifier, description, status, acceptance criteria, and dependencies/blockers. Do not silently expand an existing task; keep related follow-up work separate and assign the next available `DISC-##` identifier. No additional tasks have been recorded yet.
 
+## Final runtime verification backlog
+
+Run this campaign after Phase 4; this list is planned validation, not completed evidence.
+
+- Mobile library paging: append loading, append failure while preserving loaded rows, retry and append ordering in list and grid.
+- Artwork: remote failure, Coil cache behavior, later request/recovery, and custom-cover preservation.
+- Recently played: timestamp update, ordering, and relaunch on mobile and TV.
+- Game information: route from game context, available metadata, cover, favorite/launch actions, missing game and retryable load error on mobile; TV context summary and D-pad operation.
+- Library health: live counts after add/remove/favorite/cover changes, empty-library access, and scope labels on mobile; confirm TV suitability.
+- System readiness: per-game selected core, supported formats, regional BIOS status, settings links, and launch-time compatibility check on mobile and TV.
+- External launch boundary: Junebug shortcut success, launch failure dialog/return, and confirmation that Help does not imply third-party emulator support.
+- Android TV D-pad navigation, selected/focused states, focus restoration, and back behavior.
+- SAF permission revocation and storage recovery; save-sync success, failure, retry, conflict, and preservation of local saves.
+- Recheck changed mobile and TV UI at supported text scales and accessibility services.
+
 ## Change history
 
+- **2026-12-21** — Completed the two Phase 2 follow-ups and implemented Phase 3 information, health, readiness, and external-integration boundary work. Cloud APK compilation and packaging for this revision are pending. See task evidence above; no Phase 1 or Phase 2 task is marked VERIFIED. Added a post-Phase-4 runtime verification backlog.
 - **2026-12-21** — Completed Phase 2 implementation and source review across TV/storage audits, save-sync status and failure handling, mobile library sorting/filtering/view modes, artwork failure cooldown, and shared visual tokens. `git diff --check` and parsing 155 Android resource XML files passed. Android APK workflow run #51 passed free bundled debug compilation, ABI validation, all five ABI/universal artifact uploads, and Play bundled debug package compilation. Run #50 exposed and a follow-up fixed two Compose import errors. Runtime UI, Android TV interaction, and sync/storage behavior still need validation; all six tasks remain IMPLEMENTED — NOT VERIFIED.
 - **2026-12-20** — Phase 1 final verification review: source inspection covered all six tasks; `git diff --check` and resource XML parsing passed. GitHub Actions Android APK run #48 (attempt 2) passed free bundled debug APK assembly and ABI artifact upload, and passed Play bundled debug packaging. The Pixel emulator UI job failed before app startup on both attempts: HOME launched `com.google.android.googlesdksetup/.DefaultActivity`, and the script timed out waiting for Pixel Launcher to resume. The screenshot workflow therefore supplied no feature runtime evidence. All six Phase 1 tasks remain IMPLEMENTED — NOT VERIFIED; manual mobile and TV interaction checks are still required.
 - **2026-12-20** — Created the tracked roadmap from the user-provided four-phase development and product improvement plan. Added task identifiers and statuses based on the repository source audit; no task was marked VERIFIED because this work did not run feature validation.

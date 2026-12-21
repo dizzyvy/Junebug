@@ -62,6 +62,17 @@ enum class MainRoute(
         parent = SYSTEMS,
         listOf(navArgument("metaSystemId") { type = NavType.StringType }),
     ),
+    GAME_INFO(
+        route = "games/{gameId}/info",
+        titleId = R.string.game_info_title,
+        parent = SYSTEMS,
+        arguments = listOf(navArgument("gameId") { type = NavType.IntType }),
+    ),
+    LIBRARY_HEALTH(
+        route = "library/health",
+        titleId = R.string.library_health_title,
+        parent = SYSTEMS,
+    ),
     SETTINGS(
         route = "settings/home",
         titleId = R.string.title_settings,

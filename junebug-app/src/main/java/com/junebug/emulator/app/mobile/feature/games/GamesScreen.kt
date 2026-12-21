@@ -170,6 +170,12 @@ fun GamesScreen(
                             onFavoriteToggle = { isFavorite -> onGameFavoriteToggle(game, isFavorite) },
                         )
                     }
+                    item(key = "paging-footer") {
+                        PagingFooter(
+                            appendState = games.loadState.append,
+                            onRetry = { games.retry() },
+                        )
+                    }
                 }
             GamesViewModel.ViewMode.GRID ->
                 LazyVerticalGrid(
@@ -202,7 +208,35 @@ fun GamesScreen(
                             }
                         }
                     }
+                    item(
+                        key = "paging-footer",
+                        span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) },
+                    ) {
+                        PagingFooter(
+                            appendState = games.loadState.append,
+                            onRetry = { games.retry() },
+                        )
+                    }
                 }
             }
+    }
+}
+
+@Composable
+private fun PagingFooter(
+    appendState: LoadState,
+    onRetry: () -> Unit,
+) {
+    when (appendState) {
+        LoadState.Loading -> CircularProgressIndicator(modifier = Modifier.padding(16.dp).size(24.dp))
+        is LoadState.Error ->
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.library_load_failed))
+                OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.library_retry)) }
+            }
+        is LoadState.NotLoading -> Unit
     }
 }

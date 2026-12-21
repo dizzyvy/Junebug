@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.leanback.preference.LeanbackPreferenceFragmentCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
 import com.junebug.emulator.R
@@ -13,16 +14,22 @@ import com.junebug.emulator.app.shared.gamemenu.GameMenuHelper
 import com.junebug.emulator.app.shared.input.InputDeviceManager
 import com.junebug.emulator.common.coroutines.launchOnState
 import com.junebug.emulator.common.coroutines.safeCollect
+import com.junebug.emulator.lib.bios.BiosManager
+import com.junebug.emulator.lib.library.GameSystem
 import com.junebug.emulator.lib.library.SystemCoreConfig
 import com.junebug.emulator.lib.library.db.entity.Game
 import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.saves.StatesManager
 import com.junebug.emulator.lib.saves.StatesPreviewManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class TVGameMenuFragment(
     private val statesManager: StatesManager,
     private val statesPreviewManager: StatesPreviewManager,
     private val inputDeviceManager: InputDeviceManager,
+    private val biosManager: BiosManager,
     private val game: Game,
     private val systemCoreConfig: SystemCoreConfig,
     private val coreOptions: Array<JunebugCoreOption>,
@@ -49,6 +56,7 @@ class TVGameMenuFragment(
         super.onViewCreated(view, savedInstanceState)
 
         GameMenuHelper.setupAudioOption(preferenceScreen, audioEnabled)
+        setupReadinessSummary()
         GameMenuHelper.setupFastForwardOption(preferenceScreen, fastForwardEnabled, fastForwardSupported)
         GameMenuHelper.setupSaveOption(preferenceScreen, systemCoreConfig)
 
@@ -62,6 +70,36 @@ class TVGameMenuFragment(
 
         launchOnState(Lifecycle.State.CREATED) {
             initializeControllers()
+        }
+    }
+
+    private fun setupReadinessSummary() {
+        val system = GameSystem.findById(game.systemId)
+        val readinessPreference = Preference(requireContext()).apply {
+            title = getString(R.string.system_readiness_title)
+            summary = getString(R.string.system_readiness_checking)
+            order = 0
+            isPersistent = false
+            preferenceScreen.addPreference(this)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val missingBios =
+                withContext(Dispatchers.IO) {
+                    biosManager.getMissingBiosFiles(systemCoreConfig, game)
+                }
+            readinessPreference.summary =
+                buildList {
+                    add(getString(R.string.system_readiness_selected_core, systemCoreConfig.coreID.coreDisplayName))
+                    add(getString(R.string.system_readiness_formats, system.supportedExtensions.joinToString()))
+                    add(
+                        if (missingBios.isEmpty()) {
+                            getString(R.string.system_readiness_bios_present)
+                        } else {
+                            getString(R.string.system_readiness_bios_missing, missingBios.joinToString())
+                        },
+                    )
+                    add(getString(R.string.system_readiness_launch_check))
+                }.joinToString("\n")
         }
     }
 

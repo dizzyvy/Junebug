@@ -90,6 +90,19 @@ interface GameDao {
     @Query("SELECT DISTINCT systemId FROM games ORDER BY systemId ASC")
     suspend fun selectSystems(): List<String>
 
+    @Query(
+        """
+        SELECT COUNT(*) AS gameCount,
+               COUNT(DISTINCT systemId) AS systemCount,
+               COALESCE(
+                   SUM(CASE WHEN customCoverUri IS NULL AND coverFrontUrl IS NULL THEN 1 ELSE 0 END),
+                   0
+               ) AS missingArtworkCount
+        FROM games
+        """,
+    )
+    fun observeLibraryHealth(): Flow<LibraryHealthCounts>
+
     @Query("SELECT count(*) count, systemId systemId FROM games GROUP BY systemId")
     fun selectSystemsWithCount(): Flow<List<SystemCount>>
 
@@ -125,3 +138,9 @@ interface GameDao {
 }
 
 data class SystemCount(val systemId: String, val count: Int)
+
+data class LibraryHealthCounts(
+    val gameCount: Int,
+    val systemCount: Int,
+    val missingArtworkCount: Int,
+)

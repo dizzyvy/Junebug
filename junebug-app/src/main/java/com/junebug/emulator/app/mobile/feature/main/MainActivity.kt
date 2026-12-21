@@ -28,6 +28,8 @@ import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.feature.favorites.FavoritesScreen
 import com.junebug.emulator.app.mobile.feature.favorites.FavoritesViewModel
+import com.junebug.emulator.app.mobile.feature.games.GameInfoScreen
+import com.junebug.emulator.app.mobile.feature.games.GameInfoViewModel
 import com.junebug.emulator.app.mobile.feature.games.GamesScreen
 import com.junebug.emulator.app.mobile.feature.games.GamesViewModel
 import com.junebug.emulator.app.mobile.feature.home.HomeScreen
@@ -47,6 +49,8 @@ import com.junebug.emulator.app.mobile.feature.settings.inputdevices.InputDevice
 import com.junebug.emulator.app.mobile.feature.settings.savesync.SaveSyncSettingsScreen
 import com.junebug.emulator.app.mobile.feature.settings.savesync.SaveSyncSettingsViewModel
 import com.junebug.emulator.app.mobile.feature.shortcuts.ShortcutsGenerator
+import com.junebug.emulator.app.mobile.feature.systems.LibraryHealthScreen
+import com.junebug.emulator.app.mobile.feature.systems.LibraryHealthViewModel
 import com.junebug.emulator.app.mobile.feature.systems.MetaSystemsScreen
 import com.junebug.emulator.app.mobile.feature.systems.MetaSystemsViewModel
 import com.junebug.emulator.app.mobile.shared.compose.ui.AppTheme
@@ -243,6 +247,7 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
                                             applicationContext,
                                         ),
                                 ),
+                            onLibraryHealth = { navController.navigateToRoute(MainRoute.LIBRARY_HEALTH) },
                         )
                     }
                     composable(MainRoute.SYSTEM_GAMES) { entry ->
@@ -260,6 +265,36 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
                             onGameClick = onGameClick,
                             onGameLongClick = onGameLongClick,
                             onGameFavoriteToggle = onGameFavoriteToggle,
+                        )
+                    }
+                    composable(MainRoute.GAME_INFO) { entry ->
+                        val gameId = entry.arguments?.getInt("gameId") ?: -1
+                        GameInfoScreen(
+                            modifier = Modifier.padding(padding),
+                            gameId = gameId,
+                            viewModel =
+                                viewModel(
+                                    key = "game-info-$gameId",
+                                    factory =
+                                        GameInfoViewModel.Factory(
+                                            junebugDb,
+                                            coresSelection,
+                                            biosManager,
+                                        ),
+                                ),
+                            onPlay = { gameInteractor.onGamePlay(it) },
+                            onFavoriteToggle = { game, isFavorite ->
+                                gameInteractor.onFavoriteToggle(game, isFavorite)
+                            },
+                            onMoreActions = { selectedGameState.value = it },
+                            onOpenBiosSettings = { navController.navigateToRoute(MainRoute.SETTINGS_BIOS) },
+                            onOpenCoreSettings = { navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION) },
+                        )
+                    }
+                    composable(MainRoute.LIBRARY_HEALTH) {
+                        LibraryHealthScreen(
+                            modifier = Modifier.padding(padding),
+                            viewModel = viewModel(factory = LibraryHealthViewModel.Factory(junebugDb)),
                         )
                     }
                     composable(MainRoute.SETTINGS) {
@@ -351,6 +386,7 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
                 selectedGameState = selectedGameState,
                 shortcutSupported = gameInteractor.supportShortcuts(),
                 onGamePlay = { gameInteractor.onGamePlay(it) },
+                onOpenInfo = { game -> navController.navigate("games/${game.id}/info") },
                 onGameRestart = { gameInteractor.onGameRestart(it) },
                 onFavoriteToggle = { game: Game, isFavorite: Boolean ->
                     gameInteractor.onFavoriteToggle(game, isFavorite)

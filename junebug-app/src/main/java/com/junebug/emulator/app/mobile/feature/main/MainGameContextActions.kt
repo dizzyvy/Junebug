@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.BottomSheetDefaults
@@ -65,6 +66,7 @@ fun MainGameContextActions(
     selectedGameState: MutableState<Game?>,
     shortcutSupported: Boolean,
     onGamePlay: (Game) -> Unit,
+    onOpenInfo: (Game) -> Unit,
     onGameRestart: (Game) -> Unit,
     onFavoriteToggle: (Game, Boolean) -> Unit,
     onCreateShortcut: (Game) -> Unit,
@@ -92,6 +94,7 @@ fun MainGameContextActions(
             ContextActionContent(
                 selectedGame = selectedGame,
                 onGamePlay = onGamePlay,
+                onOpenInfo = onOpenInfo,
                 selectedGameState = selectedGameState,
                 onGameRestart = onGameRestart,
                 onFavoriteToggle = onFavoriteToggle,
@@ -110,6 +113,7 @@ fun MainGameContextActions(
 private fun ContextActionContent(
     selectedGame: Game,
     onGamePlay: (Game) -> Unit,
+    onOpenInfo: (Game) -> Unit,
     selectedGameState: MutableState<Game?>,
     onGameRestart: (Game) -> Unit,
     onFavoriteToggle: (Game, Boolean) -> Unit,
@@ -142,6 +146,14 @@ private fun ContextActionContent(
     ) {
         ContextActionHeader(game = selectedGame)
         Divider()
+        ContextActionEntry(
+            label = stringResource(R.string.game_info_open),
+            icon = Icons.Default.Info,
+            onClick = {
+                onOpenInfo(selectedGame)
+                selectedGameState.value = null
+            },
+        )
         ContextActionEntry(
             label = stringResource(id = R.string.game_context_menu_resume),
             icon = Icons.Default.PlayArrow,

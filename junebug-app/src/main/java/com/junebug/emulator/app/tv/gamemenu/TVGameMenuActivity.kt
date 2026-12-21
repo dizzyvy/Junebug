@@ -6,6 +6,7 @@ import com.junebug.emulator.app.shared.GameMenuContract
 import com.junebug.emulator.app.shared.coreoptions.JunebugCoreOption
 import com.junebug.emulator.app.shared.input.InputDeviceManager
 import com.junebug.emulator.app.tv.shared.TVBaseSettingsActivity
+import com.junebug.emulator.lib.bios.BiosManager
 import com.junebug.emulator.lib.library.SystemCoreConfig
 import com.junebug.emulator.lib.library.db.entity.Game
 import com.junebug.emulator.lib.saves.StatesManager
@@ -22,6 +23,9 @@ class TVGameMenuActivity : TVBaseSettingsActivity() {
 
     @Inject
     lateinit var inputDeviceManager: InputDeviceManager
+
+    @Inject
+    lateinit var biosManager: BiosManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +77,7 @@ class TVGameMenuActivity : TVBaseSettingsActivity() {
                     statesManager,
                     statesPreviewManager,
                     inputDeviceManager,
+                    biosManager,
                     game,
                     core,
                     options,
@@ -97,6 +102,7 @@ class TVGameMenuActivity : TVBaseSettingsActivity() {
         private val statesManager: StatesManager,
         private val statesPreviewManager: StatesPreviewManager,
         private val inputDeviceManager: InputDeviceManager,
+        private val biosManager: BiosManager,
         private val game: Game,
         private val systemCoreConfig: SystemCoreConfig,
         private val coreOptions: Array<JunebugCoreOption>,
@@ -112,6 +118,7 @@ class TVGameMenuActivity : TVBaseSettingsActivity() {
                 statesManager,
                 statesPreviewManager,
                 inputDeviceManager,
+                biosManager,
                 game,
                 systemCoreConfig,
                 coreOptions,

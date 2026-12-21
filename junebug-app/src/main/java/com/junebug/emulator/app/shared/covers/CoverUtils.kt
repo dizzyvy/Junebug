@@ -12,7 +12,6 @@ import com.junebug.emulator.common.drawable.TextDrawable
 import com.junebug.emulator.common.graphics.ColorUtils
 import com.junebug.emulator.lib.library.db.entity.Game
 import kotlinx.coroutines.Dispatchers
-import okhttp3.OkHttpClient
 
 object CoverUtils {
     fun loadCover(
@@ -39,11 +38,6 @@ object CoverUtils {
             .memoryCache {
                 MemoryCache.Builder(applicationContext)
                     .maxSizePercent(0.20)
-                    .build()
-            }
-            .okHttpClient {
-                OkHttpClient.Builder()
-                    .addNetworkInterceptor(ThrottleFailedThumbnailsInterceptor)
                     .build()
             }
             .crossfade(true)

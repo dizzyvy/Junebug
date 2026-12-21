@@ -6,7 +6,10 @@ import android.view.ContextMenu
 import android.view.View
 import android.widget.EditText
 import com.junebug.emulator.R
+import com.junebug.emulator.lib.library.GameSystem
 import com.junebug.emulator.lib.library.db.entity.Game
+import java.text.DateFormat
+import java.util.Date
 
 class GameContextMenuListener(
     private val gameInteractor: GameInteractor,
@@ -19,6 +22,31 @@ class GameContextMenuListener(
     ) {
         menu.add(R.string.game_context_menu_resume).setOnMenuItemClickListener {
             gameInteractor.onGamePlay(game)
+            true
+        }
+
+        menu.add(R.string.game_info_open).setOnMenuItemClickListener {
+            val details =
+                buildList {
+                    add(v.context.getString(GameSystem.findById(game.systemId).titleResId))
+                    game.developer?.takeIf { it.isNotBlank() }?.let {
+                        add(v.context.getString(R.string.game_info_developer, it))
+                    }
+                    add(v.context.getString(R.string.game_info_file, game.fileName))
+                    game.lastPlayedAt?.let {
+                        add(
+                            v.context.getString(
+                                R.string.game_info_last_played,
+                                DateFormat.getDateTimeInstance().format(Date(it)),
+                            ),
+                        )
+                    }
+                }.joinToString("\n")
+            AlertDialog.Builder(v.context)
+                .setTitle(game.displayName())
+                .setMessage(details)
+                .setPositiveButton(R.string.ok, null)
+                .show()
             true
         }
 
