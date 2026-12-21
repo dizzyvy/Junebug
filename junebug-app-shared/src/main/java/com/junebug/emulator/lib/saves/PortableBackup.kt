@@ -146,7 +146,7 @@ class PortableBackup private constructor(private val paths: StoragePaths) {
                     "Backup checksum or size mismatch"
                 }
                 val destination = destination(game, item)
-                RestoreTarget(item.identity(), payload.file, destination)
+                RestoreTarget(item.identity(), payload.file, destination, item)
             }
             require(targets.map { it.destination.canonicalPath }.toSet().size == targets.size) {
                 "Backup maps multiple entries to the same save file"
@@ -251,14 +251,22 @@ class PortableBackup private constructor(private val paths: StoragePaths) {
             if (recovery.isNotEmpty()) {
                 backup.retainForRecovery = true
                 val journal = File(transactionDir, "recovery.txt")
-                journal.writeText(
-                    recovery.joinToString("\n") { (destination, source) ->
-                        val currentHash =
-                            if (!destination.exists()) {
-                                "MISSING"
-                            } else {
-                                runCatching { sha256File(destination) }.getOrDefault("UNREADABLE")
+                val journalEntries = mutableListOf<Triple<File, File?, String>>()
+                for ((destination, source) in recovery) {
+                    val currentHash =
+                        if (!destination.exists()) {
+                            "MISSING"
+                        } else {
+                            try {
+                                sha256File(destination)
+                            } catch (_: Exception) {
+                                "UNREADABLE"
                             }
+                        }
+                    journalEntries += Triple(destination, source, currentHash)
+                }
+                journal.writeText(
+                    journalEntries.joinToString("\n") { (destination, source, currentHash) ->
                         "${encodeJournalField(destination.absolutePath)}\t" +
                             "${source?.let { encodeJournalField(it.absolutePath) } ?: "DELETE"}\t$currentHash"
                     },
@@ -536,7 +544,12 @@ class PortableBackup private constructor(private val paths: StoragePaths) {
     private data class StoragePaths(val savesDirectory: File, val statesDirectory: File)
     private data class StagedPayload(val file: File, val size: Long, val sha256: String)
     private data class RecoveryEntry(val destination: File, val source: File?, val expectedHash: String)
-    internal data class RestoreTarget(val identity: String, val payload: File, val destination: File)
+    internal data class RestoreTarget(
+        val identity: String,
+        val payload: File,
+        val destination: File,
+        val entry: ManifestEntry,
+    )
 
     class ValidatedBackup internal constructor(
         internal val stagingDir: File,
@@ -568,7 +581,7 @@ class PortableBackup private constructor(private val paths: StoragePaths) {
 
     @Serializable private data class Manifest(val version: Int, val app: String, val files: List<ManifestEntry>)
     @Serializable
-    private data class ManifestEntry(
+    internal data class ManifestEntry(
         val systemId: String,
         val fileName: String,
         val core: String?,
