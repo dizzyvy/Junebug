@@ -138,7 +138,12 @@ fun PortableBackupSettings(
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
-                        message = error.message ?: context.getString(R.string.portable_backup_failed)
+                        message =
+                            if (error is IllegalArgumentException) {
+                                context.getString(R.string.portable_backup_invalid_archive)
+                            } else {
+                                error.message ?: context.getString(R.string.portable_backup_failed)
+                            }
                     } finally {
                         busy = false
                     }

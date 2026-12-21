@@ -10,9 +10,86 @@ import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class PortableBackupTest {
+    @Test
+    fun exportedArchiveHasFinalizedJunebugManifestAndCanBeReopened() = runBlocking {
+        val root = createTempDir(prefix = "junebug-backup-test-")
+        try {
+            val saves = File(root, "saves").apply { mkdirs() }
+            val states = File(root, "states").apply { mkdirs() }
+            File(saves, "Pokemon.srm").writeText("save-v1")
+            val manager = PortableBackup(saves, states)
+            var closed = false
+            val sink = object : ByteArrayOutputStream() {
+                override fun close() {
+                    closed = true
+                    super.close()
+                }
+            }
+            manager.export(listOf(game()), sink)
+            assertTrue("Export must close/finalize the selected output", closed)
+
+            val archiveBytes = sink.toByteArray()
+            val entries = linkedMapOf<String, ByteArray>()
+            ZipInputStream(ByteArrayInputStream(archiveBytes)).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    entries[entry.name] = zip.readBytes()
+                }
+            }
+            val manifestBytes = entries["junebug/manifest.json"]
+            assertTrue("Exported archive did not contain junebug/manifest.json", manifestBytes != null)
+            val manifest = requireNotNull(manifestBytes).toString(Charsets.UTF_8)
+            assertTrue(manifest.contains("\"version\":1"))
+            assertTrue(manifest.contains("\"app\":\"Junebug\""))
+            assertTrue(manifest.contains("\"path\":\"data/0\""))
+            assertEquals(setOf("data/0", "junebug/manifest.json"), entries.keys)
+
+            val reopened = manager.inspect(ByteArrayInputStream(archiveBytes), listOf(game()))
+            reopened.close()
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun emptyExportContainsManifestAndManifestlessArchiveIsRejected() = runBlocking {
+        val root = createTempDir(prefix = "junebug-backup-test-")
+        try {
+            val manager =
+                PortableBackup(
+                    File(root, "saves").apply { mkdirs() },
+                    File(root, "states").apply { mkdirs() },
+                )
+            val output = ByteArrayOutputStream()
+            manager.export(emptyList(), output)
+            ZipInputStream(ByteArrayInputStream(output.toByteArray())).use { zip ->
+                val manifest = requireNotNull(zip.nextEntry) { "Empty export did not contain a manifest" }
+                assertEquals("junebug/manifest.json", manifest.name)
+                assertTrue(zip.readBytes().toString(Charsets.UTF_8).contains("\"files\":[]"))
+                assertEquals(null, zip.nextEntry)
+            }
+
+            val manifestless = ByteArrayOutputStream()
+            ZipOutputStream(manifestless).use { zip ->
+                zip.putNextEntry(ZipEntry("data/0"))
+                zip.write("not a backup".toByteArray())
+                zip.closeEntry()
+            }
+            try {
+                manager.inspect(ByteArrayInputStream(manifestless.toByteArray()), emptyList())
+                fail("Manifestless archive should be rejected")
+            } catch (error: IllegalArgumentException) {
+                assertEquals("Backup manifest is missing", error.message)
+            }
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun exportValidatesAndRestoresSaveAndStateFilesOnlyAfterConflictChoice() = runBlocking {
         val root = createTempDir(prefix = "junebug-backup-test-")

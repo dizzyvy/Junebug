@@ -122,6 +122,7 @@
     <string name="portable_backup_cancel">Cancel</string>
     <string name="portable_backup_export_complete">Save backup created.</string>
     <string name="portable_backup_failed">The backup operation failed.</string>
+    <string name="portable_backup_invalid_archive">This file is not a valid Junebug backup, or its games do not match your library. Choose a backup exported by Junebug.</string>
     <string name="portable_backup_conflicts_title">Existing progress found</string>
     <string name="portable_backup_conflicts_description">Select the files to replace. Unchecked files keep their current progress. Cancel leaves all files unchanged.</string>
     <string name="portable_backup_restore_selected">Restore selected</string>

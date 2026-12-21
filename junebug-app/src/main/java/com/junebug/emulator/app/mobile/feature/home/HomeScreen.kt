@@ -6,19 +6,25 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameCard
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameTexts
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugPageHeader
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugSmallGameImage
 import com.junebug.emulator.app.utils.android.ComposableLifecycle
 import com.junebug.emulator.common.displayDetailsSettingsScreen
 import com.junebug.emulator.lib.library.db.entity.Game
@@ -80,6 +88,7 @@ fun HomeScreen(
         },
         { permissionsLauncher.launch(Manifest.permission.RECORD_AUDIO) },
         { viewModel.changeLocalStorageFolder(context) },
+        { viewModel.setRecentViewMode(it) },
     ) // TODO COMPOSE We need to understand what's going to happen here.
 }
 
@@ -93,6 +102,7 @@ private fun HomeScreen(
     onEnableNotificationsClicked: () -> Unit,
     onEnableMicrophoneClicked: () -> Unit,
     onSetDirectoryClicked: () -> Unit,
+    onRecentViewModeChanged: (HomeViewModel.RecentViewMode) -> Unit,
 ) {
     Column(
         modifier =
@@ -153,25 +163,41 @@ private fun HomeScreen(
             topPadding = 11.dp,
             titleTopPadding = 12.dp,
         )
+        if (state.recentGames.isNotEmpty() || state.favoritesGames.isNotEmpty() || state.discoveryGames.isNotEmpty()) {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp)) {
+                HomeViewModel.RecentViewMode.values().forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = state.recentViewMode == mode,
+                        onClick = { onRecentViewModeChanged(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index, HomeViewModel.RecentViewMode.values().size),
+                        label = {
+                            Text(stringResource(if (mode == HomeViewModel.RecentViewMode.LIST) R.string.library_view_list else R.string.library_view_grid))
+                        },
+                    )
+                }
+            }
+        }
         HomeRow(
             stringResource(id = R.string.recent),
             state.recentGames,
             onGameClicked,
             onGameLongClick,
-            showTitle = false,
             modifier = Modifier.padding(top = 13.dp),
+            viewMode = state.recentViewMode,
         )
         HomeRow(
             stringResource(id = R.string.favorites),
             state.favoritesGames,
             onGameClicked,
             onGameLongClick,
+            viewMode = state.recentViewMode,
         )
         HomeRow(
             stringResource(id = R.string.discover),
             state.discoveryGames,
             onGameClicked,
             onGameLongClick,
+            viewMode = state.recentViewMode,
         )
     }
 }
@@ -210,6 +236,7 @@ private fun HomeRow(
     onGameLongClick: (Game) -> Unit,
     showTitle: Boolean = true,
     modifier: Modifier = Modifier,
+    viewMode: HomeViewModel.RecentViewMode,
 ) {
     if (games.isEmpty()) {
         return
@@ -223,26 +250,46 @@ private fun HomeRow(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp),
             )
         }
-        LazyRow(
-            modifier =
-                Modifier
-                    .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(13.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-        ) {
-            items(games.size, key = { games[it].id }) { index ->
-                val game = games[index]
-                JunebugGameCard(
-                    modifier =
-                        Modifier
-                            .widthIn(0.dp, 168.dp)
-                            .animateItem(),
-                    game = game,
-                    onClick = { onGameClicked(game) },
-                    onLongClick = { onGameLongClick(game) },
-                )
+        if (viewMode == HomeViewModel.RecentViewMode.LIST) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                games.forEach { game ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().combinedClickable(
+                            onClick = { onGameClicked(game) },
+                            onLongClick = { onGameLongClick(game) },
+                        ),
+                    ) {
+                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                            JunebugSmallGameImage(modifier = Modifier.size(48.dp), game = game)
+                            JunebugGameTexts(modifier = Modifier.weight(1f).padding(start = 12.dp), game = game)
+                        }
+                    }
+                }
             }
+            return@Column
         }
+        if (viewMode == HomeViewModel.RecentViewMode.GRID) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                val columns = ((maxWidth + 13.dp) / (144.dp + 13.dp)).toInt().coerceAtLeast(1)
+                Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    games.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                            row.forEach { game ->
+                                JunebugGameCard(
+                                    modifier = Modifier.weight(1f),
+                                    game = game,
+                                    onClick = { onGameClicked(game) },
+                                    onLongClick = { onGameLongClick(game) },
+                                )
+                            }
+                            repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+            return@Column
+        }
+
     }
 }
 

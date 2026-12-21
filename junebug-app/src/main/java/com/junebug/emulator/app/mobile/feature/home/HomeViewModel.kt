@@ -16,6 +16,7 @@ import com.junebug.emulator.lib.library.CoreID
 import com.junebug.emulator.lib.library.SystemID
 import com.junebug.emulator.lib.library.db.JunebugDatabase
 import com.junebug.emulator.lib.library.db.entity.Game
+import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -39,6 +40,7 @@ class HomeViewModel(
     companion object {
         const val CAROUSEL_MAX_ITEMS = 10
         const val DEBOUNCE_TIME = 100L
+        private const val PREF_RECENT_VIEW_MODE = "home_recent_games_view_mode"
     }
 
     class Factory(
@@ -51,6 +53,8 @@ class HomeViewModel(
         }
     }
 
+    enum class RecentViewMode { LIST, GRID }
+
     data class UIState(
         val favoritesGames: List<Game> = emptyList(),
         val recentGames: List<Game> = emptyList(),
@@ -61,11 +65,23 @@ class HomeViewModel(
         val showNoMicrophonePermissionCard: Boolean = false,
         val showNoGamesCard: Boolean = false,
         val showDesmumeDeprecatedCard: Boolean = false,
+        val recentViewMode: RecentViewMode = RecentViewMode.LIST,
     )
 
     private val microphonePermissionEnabledState = MutableStateFlow(true)
     private val notificationsPermissionEnabledState = MutableStateFlow(true)
     private val uiStates = MutableStateFlow(UIState())
+    private val preferences = SharedPreferencesHelper.getSharedPreferences(appContext)
+    private val recentViewMode = MutableStateFlow(
+        runCatching {
+            RecentViewMode.valueOf(preferences.getString(PREF_RECENT_VIEW_MODE, null) ?: "LIST")
+        }.getOrDefault(RecentViewMode.LIST),
+    )
+
+    fun setRecentViewMode(mode: RecentViewMode) {
+        recentViewMode.value = mode
+        preferences.edit().putString(PREF_RECENT_VIEW_MODE, mode.name).apply()
+    }
 
     fun getViewStates(): Flow<UIState> {
         return uiStates
@@ -113,6 +129,7 @@ class HomeViewModel(
         notificationsPermissionEnabled: Boolean,
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
+        recentViewMode: RecentViewMode,
     ): UIState {
         val noGames = recentGames.isEmpty() && favoritesGames.isEmpty() && discoveryGames.isEmpty()
 
@@ -126,6 +143,7 @@ class HomeViewModel(
             showNoMicrophonePermissionCard = showMicrophoneCard,
             showNoGamesCard = noGames,
             showDesmumeDeprecatedCard = showDesmumeWarning,
+            recentViewMode = recentViewMode,
         )
     }
 
@@ -139,8 +157,8 @@ class HomeViewModel(
                     combine(indexingInProgress(appContext), indexingFailed(appContext), ::Pair),
                     notificationsPermissionEnabledState,
                     microphoneNotification(junebugDb),
-                    desmumeWarningNotification(),
-                    { favorites, recent, discovery, indexState, notifications, microphone, desmume ->
+                    combine(desmumeWarningNotification(), recentViewMode) { desmume, viewMode -> desmume to viewMode },
+                    { favorites, recent, discovery, indexState, notifications, microphone, desmumeState ->
                         buildViewState(
                             favorites,
                             recent,
@@ -149,7 +167,8 @@ class HomeViewModel(
                             indexState.second,
                             notifications,
                             microphone,
-                            desmume,
+                            desmumeState.first,
+                            desmumeState.second,
                         )
                     },
                 )
@@ -211,4 +230,5 @@ class HomeViewModel(
             .map { cores -> cores.any { it.coreConfig.coreID == CoreID.DESMUME } }
             .distinctUntilChanged()
     }
+
 }

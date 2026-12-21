@@ -219,7 +219,7 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
                             modifier = Modifier.padding(padding),
                             viewModel =
                                 viewModel(
-                                    factory = FavoritesViewModel.Factory(junebugDb),
+                                    factory = FavoritesViewModel.Factory(junebugDb, applicationContext),
                                 ),
                             onGameClick = onGameClick,
                             onGameLongClick = onGameLongClick,

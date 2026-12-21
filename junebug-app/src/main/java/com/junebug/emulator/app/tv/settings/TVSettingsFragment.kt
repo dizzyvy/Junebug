@@ -303,7 +303,17 @@ class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                showResult(error.message ?: getString(R.string.portable_backup_failed))
+                val invalidArchive =
+                    error.message == "Backup manifest is missing" ||
+                        error.message?.startsWith("Unsupported backup version") == true ||
+                        error.message == "This archive was not created by Junebug"
+                showResult(
+                    if (invalidArchive) {
+                        getString(R.string.portable_backup_invalid_archive)
+                    } else {
+                        error.message ?: getString(R.string.portable_backup_failed)
+                    },
+                )
             } finally {
                 dialog.dismiss()
             }

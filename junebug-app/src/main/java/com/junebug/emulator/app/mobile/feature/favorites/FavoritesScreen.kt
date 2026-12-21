@@ -1,6 +1,7 @@
 package com.junebug.emulator.app.mobile.feature.favorites
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,13 +18,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,7 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.junebug.emulator.R
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameCard
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugGameTexts
 import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugPageHeader
+import com.junebug.emulator.app.mobile.shared.compose.ui.JunebugSmallGameImage
 import com.junebug.emulator.lib.library.db.entity.Game
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -47,6 +56,7 @@ fun FavoritesScreen(
     onBrowseSystems: () -> Unit,
 ) {
     val games = viewModel.favorites.collectAsLazyPagingItems()
+    val viewMode = viewModel.viewMode.collectAsState().value
 
     if (games.itemCount == 0) {
         Box(
@@ -122,21 +132,66 @@ fun FavoritesScreen(
         return
     }
 
-    LazyVerticalGrid(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        columns = GridCells.Adaptive(144.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        items(games.itemCount, key = { games[it]?.id ?: it }) { index ->
-            val game = games[index] ?: return@items
-            JunebugGameCard(
-                modifier = Modifier.animateItem(),
-                game = game,
-                onClick = { onGameClick(game) },
-                onLongClick = { onGameLongClick(game) },
-            )
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(text = stringResource(R.string.favorites), style = MaterialTheme.typography.titleLarge)
+            SingleChoiceSegmentedButtonRow {
+                FavoritesViewModel.ViewMode.values().forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = viewMode == mode,
+                        onClick = { viewModel.setViewMode(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index, FavoritesViewModel.ViewMode.values().size),
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (mode == FavoritesViewModel.ViewMode.LIST) R.string.library_view_list else R.string.library_view_grid,
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+        if (viewMode == FavoritesViewModel.ViewMode.GRID) {
+            LazyVerticalGrid(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(16.dp),
+                columns = GridCells.Adaptive(144.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                items(games.itemCount, key = { games[it]?.id ?: it }) { index ->
+                    val game = games[index] ?: return@items
+                    JunebugGameCard(
+                        modifier = Modifier.animateItem(),
+                        game = game,
+                        onClick = { onGameClick(game) },
+                        onLongClick = { onGameLongClick(game) },
+                    )
+                }
+            }
+        } else {
+            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                items(games.itemCount, key = { games[it]?.id ?: it }) { index ->
+                    val game = games[index] ?: return@items
+                    Surface(
+                        modifier =
+                            Modifier.fillMaxWidth().animateItem().combinedClickable(
+                                onClick = { onGameClick(game) },
+                                onLongClick = { onGameLongClick(game) },
+                            ),
+                    ) {
+                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                            JunebugSmallGameImage(modifier = Modifier.size(48.dp), game = game)
+                            JunebugGameTexts(modifier = Modifier.weight(1f).padding(start = 12.dp), game = game)
+                        }
+                    }
+                }
+            }
         }
     }
 }
