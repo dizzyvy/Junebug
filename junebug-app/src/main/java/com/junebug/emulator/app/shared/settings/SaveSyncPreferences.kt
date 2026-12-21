@@ -10,6 +10,7 @@ import androidx.preference.SwitchPreference
 import com.junebug.emulator.R
 import com.junebug.emulator.app.shared.savesync.SaveSyncWork
 import com.junebug.emulator.lib.library.CoreID
+import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.savesync.SaveSyncManager
 
 class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
@@ -49,54 +50,81 @@ class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
         syncInProgress: Boolean,
     ) {
         val context = preferenceScreen.context
+        val supported = saveSyncManager.isSupported()
+        val saveSyncFailed =
+            SharedPreferencesHelper.getSharedPreferences(context)
+                .getBoolean(context.getString(com.junebug.emulator.lib.R.string.pref_key_last_save_sync_failed), false)
 
         preferenceScreen.findPreference<Preference>(keyConfigure(context))?.apply {
-            title =
+            title = if (supported) {
                 context.getString(
                     R.string.settings_save_sync_configure,
                     saveSyncManager.getProvider(),
                 )
+            } else {
+                context.getString(R.string.settings_save_sync_not_supported)
+            }
             isIconSpaceReserved = false
-            isEnabled = !syncInProgress
-            summary = saveSyncManager.getConfigInfo()
+            isEnabled = supported && saveSyncManager.getSettingsActivity() != null && !syncInProgress
+            summary = if (supported) saveSyncManager.getConfigInfo() else null
         }
 
         preferenceScreen.findPreference<Preference>(keySyncEnabled(context))?.apply {
             title = context.getString(R.string.settings_save_sync_include_saves)
             summary =
-                context.getString(
-                    R.string.settings_save_sync_include_saves_description,
-                    saveSyncManager.computeSavesSpace(),
-                )
-            isEnabled = saveSyncManager.isConfigured() && !syncInProgress
+                if (supported) {
+                    context.getString(
+                        R.string.settings_save_sync_include_saves_description,
+                        saveSyncManager.computeSavesSpace(),
+                    )
+                } else {
+                    context.getString(R.string.settings_save_sync_not_supported)
+                }
+            isEnabled = supported && saveSyncManager.isConfigured() && !syncInProgress
             isIconSpaceReserved = false
         }
 
         preferenceScreen.findPreference<Preference>(keyAutoSync(context))?.apply {
             title = context.getString(R.string.settings_save_sync_enable_auto)
-            isEnabled = saveSyncManager.isConfigured() && !syncInProgress
-            summary = context.getString(R.string.settings_save_sync_enable_auto_description)
+            isEnabled = supported && saveSyncManager.isConfigured() && !syncInProgress
+            summary =
+                if (supported) {
+                    context.getString(R.string.settings_save_sync_enable_auto_description)
+                } else {
+                    context.getString(R.string.settings_save_sync_not_supported)
+                }
             dependency = keySyncEnabled(context)
             isIconSpaceReserved = false
         }
 
         preferenceScreen.findPreference<Preference>(keyForceSync(context))?.apply {
             title = context.getString(R.string.settings_save_sync_refresh)
-            isEnabled = saveSyncManager.isConfigured() && !syncInProgress
+            isEnabled = supported && saveSyncManager.isConfigured() && !syncInProgress
             summary =
-                context.getString(
-                    R.string.settings_save_sync_refresh_description,
-                    saveSyncManager.getLastSyncInfo(),
-                )
+                if (!supported) {
+                    context.getString(R.string.settings_save_sync_not_supported)
+                } else if (saveSyncFailed) {
+                    context.getString(R.string.settings_save_sync_failed)
+                } else {
+                    context.getString(
+                        R.string.settings_save_sync_refresh_description,
+                        saveSyncManager.getLastSyncInfo(),
+                    )
+                }
             dependency = keySyncEnabled(context)
             isIconSpaceReserved = false
         }
 
         preferenceScreen.findPreference<MultiSelectListPreference>(keySyncCores(context))?.apply {
             title = context.getString(R.string.settings_save_sync_include_states)
-            summary = context.getString(R.string.settings_save_sync_include_states_description)
+            summary =
+                if (supported) {
+                    context.getString(R.string.settings_save_sync_include_states_description)
+                } else {
+                    context.getString(R.string.settings_save_sync_not_supported)
+                }
             dependency = keySyncEnabled(context)
-            isEnabled = saveSyncManager.isConfigured() && !syncInProgress
+            isEnabled = supported && saveSyncManager.isConfigured() && !syncInProgress
             entries =
                 CoreID.values()
                     .map { saveSyncManager.getDisplayNameForCore(context, it) }
@@ -135,9 +163,8 @@ class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
     private fun keySyncCores(context: Context) = context.getString(R.string.pref_key_save_sync_cores)
 
     private fun handleSaveSyncConfigure(activity: Activity?) {
-        activity?.startActivity(
-            Intent(activity, saveSyncManager.getSettingsActivity()),
-        )
+        val settingsActivity = saveSyncManager.getSettingsActivity() ?: return
+        activity?.startActivity(Intent(activity, settingsActivity))
     }
 
     private fun handleSaveSyncRefresh(context: Context) {

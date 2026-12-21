@@ -84,13 +84,13 @@ fun FavoritesScreen(
                 Text(
                     text = stringResource(R.string.junebug_favorites_empty_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFFF4F6FA),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.junebug_favorites_empty_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFAFB9CA),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 Button(
@@ -100,7 +100,7 @@ fun FavoritesScreen(
                     colors =
                         ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = Color(0xFF182235),
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
                     contentPadding = PaddingValues(0.dp),
                 ) {

@@ -3,15 +3,15 @@ package com.junebug.emulator.app.mobile.feature.settings.savesync
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import com.junebug.emulator.app.shared.library.PendingOperationsMonitor
 import com.junebug.emulator.lib.library.CoreID
+import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.savesync.SaveSyncManager
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class SaveSyncSettingsViewModel(
     private val application: Application,
@@ -27,8 +27,20 @@ class SaveSyncSettingsViewModel(
     }
 
     val saveSyncInProgress = PendingOperationsMonitor(getContext()).anySaveOperationInProgress()
+    private val preferences = SharedPreferencesHelper.getSharedPreferences(getContext())
+    private val lastSyncFailedKey = getContext().getString(com.junebug.emulator.lib.R.string.pref_key_last_save_sync_failed)
+    private val mutableSaveSyncFailed = MutableStateFlow(preferences.getBoolean(lastSyncFailedKey, false))
+    val saveSyncFailed = mutableSaveSyncFailed.asStateFlow()
+
+    private val saveSyncFailedListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
+            if (key == lastSyncFailedKey) {
+                mutableSaveSyncFailed.value = sharedPreferences.getBoolean(lastSyncFailedKey, false)
+            }
+        }
 
     data class State(
+        val isSupported: Boolean = false,
         val isConfigured: Boolean = false,
         val configInfo: String = "",
         val savesSpace: String = "",
@@ -39,24 +51,34 @@ class SaveSyncSettingsViewModel(
         val settingsActivity: Class<out Activity>? = null,
     )
 
-    val uiState =
-        flow { emit(buildState()) }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                State(),
-            )
+    private val mutableUiState = MutableStateFlow(State())
+    val uiState = mutableUiState.asStateFlow()
+
+    init {
+        preferences.registerOnSharedPreferenceChangeListener(saveSyncFailedListener)
+        refresh()
+    }
+
+    fun refresh() {
+        mutableUiState.value = buildState()
+    }
+
+    override fun onCleared() {
+        preferences.unregisterOnSharedPreferenceChangeListener(saveSyncFailedListener)
+        super.onCleared()
+    }
 
     private fun buildState(): State {
         return State(
-            saveSyncManager.isConfigured(),
-            saveSyncManager.getConfigInfo(),
-            saveSyncManager.computeSavesSpace(),
-            saveSyncManager.getLastSyncInfo(),
-            computeCoreNames(),
-            computeCoreVisibleNames(),
-            saveSyncManager.getProvider(),
-            saveSyncManager.getSettingsActivity(),
+            isSupported = saveSyncManager.isSupported(),
+            isConfigured = saveSyncManager.isConfigured(),
+            configInfo = saveSyncManager.getConfigInfo(),
+            savesSpace = saveSyncManager.computeSavesSpace(),
+            lastSyncInfo = saveSyncManager.getLastSyncInfo(),
+            coreNames = computeCoreNames(),
+            coreVisibleNames = computeCoreVisibleNames(),
+            provider = saveSyncManager.getProvider(),
+            settingsActivity = saveSyncManager.getSettingsActivity(),
         )
     }
 

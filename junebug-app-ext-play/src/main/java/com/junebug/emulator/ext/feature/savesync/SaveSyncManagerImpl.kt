@@ -72,7 +72,9 @@ class SaveSyncManagerImpl(
         }
 
     private fun performSaveSyncForCores(cores: Set<CoreID>) {
-        val drive = DriveFactory(appContext).create() ?: return
+        val drive =
+            DriveFactory(appContext).create()
+                ?: throw IllegalStateException("Google Drive is not configured")
 
         syncLocalAndRemoteFolder(
             drive,
@@ -143,18 +145,16 @@ class SaveSyncManagerImpl(
     ) {
         Timber.i("Handling file pair: $localFile $remoteFile")
 
-        runCatching {
-            if (remoteFile != null && localFile == null) {
-                onRemoteOnly(localParentFolder, remoteFile, drive)
-            } else if (remoteFile == null && localFile != null) {
-                onLocalOnly(remoteParentFolderId, localFile, localParentFolder, drive)
-            } else if (remoteFile != null && localFile != null) {
-                if (areFileDifferent(remoteFile, localFile)) {
-                    if (remoteFile.modifiedTime.value < localFile.lastModified()) {
-                        onLocalUpdated(localFile, drive, remoteFile)
-                    } else if (remoteFile.modifiedTime.value > localFile.lastModified()) {
-                        onRemoteUpdated(drive, remoteFile, localFile)
-                    }
+        if (remoteFile != null && localFile == null) {
+            onRemoteOnly(localParentFolder, remoteFile, drive)
+        } else if (remoteFile == null && localFile != null) {
+            onLocalOnly(remoteParentFolderId, localFile, localParentFolder, drive)
+        } else if (remoteFile != null && localFile != null) {
+            if (areFileDifferent(remoteFile, localFile)) {
+                if (remoteFile.modifiedTime.value < localFile.lastModified()) {
+                    onLocalUpdated(localFile, drive, remoteFile)
+                } else if (remoteFile.modifiedTime.value > localFile.lastModified()) {
+                    onRemoteUpdated(drive, remoteFile, localFile)
                 }
             }
         }
@@ -246,10 +246,21 @@ class SaveSyncManagerImpl(
     ) {
         if (remoteFile.size == 0) return
         Timber.i("Downloading file to $localFile")
-        drive.files()
-            .get(remoteFile.id)
-            .executeMediaAndDownloadTo(localFile.outputStream())
-        localFile.setLastModified(remoteFile.modifiedTime.value)
+        val temporaryFile = File(localFile.parentFile, "${localFile.name}.junebug-sync-tmp")
+        temporaryFile.delete()
+        try {
+            temporaryFile.outputStream().use { output ->
+                drive.files()
+                    .get(remoteFile.id)
+                    .executeMediaAndDownloadTo(output)
+            }
+            temporaryFile.setLastModified(remoteFile.modifiedTime.value)
+            if (temporaryFile.renameTo(localFile)) return
+            throw IllegalStateException("Could not replace synced save file: $localFile")
+        } catch (e: Exception) {
+            temporaryFile.delete()
+            throw e
+        }
     }
 
     private fun buildRemoteFileMap(

@@ -67,6 +67,26 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE systemId IN (:systemIds) ORDER BY COALESCE(customName, title) ASC, id DESC")
     fun selectBySystems(systemIds: List<String>): PagingSource<Int, Game>
 
+    @Query(
+        """
+        SELECT * FROM games
+        WHERE systemId IN (:systemIds)
+          AND (:favoritesOnly = 0 OR isFavorite = 1)
+          AND (:missingArtworkOnly = 0 OR COALESCE(customCoverUri, coverFrontUrl) IS NULL)
+        ORDER BY
+          CASE WHEN :recentFirst = 1 AND lastPlayedAt IS NULL THEN 1 ELSE 0 END,
+          CASE WHEN :recentFirst = 1 THEN lastPlayedAt END DESC,
+          COALESCE(customName, title) COLLATE NOCASE ASC,
+          id DESC
+        """,
+    )
+    fun selectBySystemsOrganized(
+        systemIds: List<String>,
+        favoritesOnly: Boolean,
+        missingArtworkOnly: Boolean,
+        recentFirst: Boolean,
+    ): PagingSource<Int, Game>
+
     @Query("SELECT DISTINCT systemId FROM games ORDER BY systemId ASC")
     suspend fun selectSystems(): List<String>
 

@@ -11,9 +11,9 @@ import com.junebug.emulator.lib.library.db.entity.Game
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 
 class GamesViewModel(
     private val junebugDb: JunebugDatabase,
@@ -30,16 +30,27 @@ class GamesViewModel(
 
     private val metaSystemId = MutableStateFlow(initialMetaSystem)
 
+    enum class SortOrder { TITLE, RECENTLY_PLAYED }
+    enum class GameFilter { ALL, FAVORITES, MISSING_ARTWORK }
+    enum class ViewMode { LIST, GRID }
+
+    val sortOrder = MutableStateFlow(SortOrder.TITLE)
+    val gameFilter = MutableStateFlow(GameFilter.ALL)
+    val viewMode = MutableStateFlow(ViewMode.LIST)
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val games: Flow<PagingData<Game>> =
-        metaSystemId
-            .map { metaSystem -> metaSystem.systemIDs }
-            .map { systemIds -> systemIds.map { it.dbname } }
-            .flatMapLatest {
-                when (it.size) {
-                    0 -> emptyFlow()
-                    1 -> buildFlowPaging(20, viewModelScope) { junebugDb.gameDao().selectBySystem(it.first()) }
-                    else -> buildFlowPaging(20, viewModelScope) { junebugDb.gameDao().selectBySystems(it) }
-                }
+        combine(metaSystemId, sortOrder, gameFilter) { metaSystem, sort, filter ->
+            Triple(metaSystem.systemIDs.map { it.dbname }, sort, filter)
+        }.flatMapLatest { (systemIds, sort, filter) ->
+            if (systemIds.isEmpty()) return@flatMapLatest emptyFlow()
+            buildFlowPaging(20, viewModelScope) {
+                junebugDb.gameDao().selectBySystemsOrganized(
+                    systemIds = systemIds,
+                    favoritesOnly = filter == GameFilter.FAVORITES,
+                    missingArtworkOnly = filter == GameFilter.MISSING_ARTWORK,
+                    recentFirst = sort == SortOrder.RECENTLY_PLAYED,
+                )
             }
+        }
 }

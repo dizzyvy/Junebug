@@ -46,14 +46,14 @@ fun JunebugGameTexts(
             Text(
                 text = game.displayName(),
                 style = MaterialTheme.typography.titleMedium,
-                color = Color(0xFFF4F6FA),
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFFAFB9CA),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -61,7 +61,7 @@ fun JunebugGameTexts(
         Icon(
             painter = painterResource(com.junebug.emulator.R.drawable.arrow_right_reference),
             contentDescription = null,
-            tint = Color(0xFFAFB9CA),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(12.dp),
         )
     }
@@ -79,14 +79,14 @@ fun JunebugTexts(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = Color(0xFFF4F6FA),
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = subtitle,
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFFAFB9CA),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -133,10 +133,10 @@ fun JunebugPageHeader(
                     text = count,
                     modifier =
                         Modifier
-                            .border(1.dp, Color(0xFF34425B), RoundedCornerShape(8.dp))
-                            .background(Color(0xFF202D43), RoundedCornerShape(8.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                             .padding(horizontal = 9.dp, vertical = 4.dp),
-                    color = Color(0xFFAFB9CA),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 9.sp,
                     lineHeight = 12.sp,
                     letterSpacing = 1.sp,
@@ -146,7 +146,7 @@ fun JunebugPageHeader(
         Text(
             text = title,
             modifier = Modifier.padding(top = titleTopPadding),
-            color = Color(0xFFF4F6FA),
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 36.sp,
             lineHeight = 44.sp,
             fontWeight = FontWeight.Bold,
@@ -158,7 +158,7 @@ fun JunebugPageHeader(
             Text(
                 text = subtitle,
                 modifier = Modifier.padding(top = 1.dp),
-                color = Color(0xFFAFB9CA),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
                 maxLines = 1,

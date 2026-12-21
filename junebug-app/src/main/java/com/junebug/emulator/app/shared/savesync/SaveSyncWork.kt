@@ -19,6 +19,7 @@ import com.junebug.emulator.app.utils.android.createSyncForegroundInfo
 import com.junebug.emulator.lib.injection.AndroidWorkerInjection
 import com.junebug.emulator.lib.injection.WorkerKey
 import com.junebug.emulator.lib.library.findByName
+import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
 import com.junebug.emulator.lib.savesync.SaveSyncManager
 import dagger.Binds
 import dagger.android.AndroidInjector
@@ -53,15 +54,24 @@ class SaveSyncWork(context: Context, workerParams: WorkerParameters) :
                 .toSet()
 
         try {
+            setLastSyncFailed(false)
             saveSyncManager.sync(coresToSync)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            setLastSyncFailed(true)
             Timber.e(e, "Error in saves sync")
             return Result.retry()
         }
 
         return Result.success()
+    }
+
+    private fun setLastSyncFailed(failed: Boolean) {
+        SharedPreferencesHelper.getSharedPreferences(applicationContext)
+            .edit()
+            .putBoolean(applicationContext.getString(com.junebug.emulator.lib.R.string.pref_key_last_save_sync_failed), failed)
+            .apply()
     }
 
     private suspend fun shouldPerformSaveSync(): Boolean {
