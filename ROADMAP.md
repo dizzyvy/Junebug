@@ -85,7 +85,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Review D-pad focus order and states, screen transitions, contextual actions, back behavior, input configuration, and consistency with mobile functionality.
 **Acceptance criteria:** TV flows are discoverable and usable by remote/controller; focused and selected states are clear; navigation/back behavior is coherent; TV-specific interaction remains deliberate.
 **Dependencies/blockers:** Review existing Leanback fragments, presenters, preferences, and controller/input flows.
-**Audit and implementation evidence:** TV browse, game, favorites, system, settings, and input flows use dedicated Leanback fragments, presenters, and focusable controls. Source review traced navigation and action paths; no runtime D-pad, focus-restoration, or back-navigation validation was available. Android TV interaction remains unverified.
+**Audit and implementation evidence:** TV browse, game, favorites, system, settings, and input flows use dedicated Leanback fragments, presenters, and focusable controls. Source review traced navigation and action paths; Android APK workflow run #51 passed free and Play package compilation. No runtime D-pad, focus-restoration, or back-navigation validation was available, so Android TV interaction remains unverified.
 
 ### P2-02 — Storage and SAF recovery
 
@@ -93,7 +93,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Improve recovery when persisted folder access is revoked or storage becomes unavailable, and clarify folder-picker and permission outcomes.
 **Acceptance criteria:** Storage failure is distinguishable from an empty directory; recovery routes are clear; SAF grants and existing library/game-loading behavior are preserved; external storage loss is handled safely.
 **Dependencies/blockers:** Build on existing storage providers, persisted URI grants, folder pickers, and indexing; avoid introducing another storage path.
-**Audit and implementation evidence:** Existing SAF and local providers propagate missing document-tree access and listing failures; indexing surfaces failure/retry states and does not clean up library entries after a failed scan. Mobile and TV retain their existing folder-picking and recovery routes. Source review confirms the implemented handling, but revoked-grant and external-storage-loss behavior has not been exercised at runtime.
+**Audit and implementation evidence:** Existing SAF and local providers propagate missing document-tree access and listing failures; indexing surfaces failure/retry states and does not clean up library entries after a failed scan. Mobile and TV retain their existing folder-picking and recovery routes. Android APK workflow run #51 passed free and Play package compilation. Revoked-grant and external-storage-loss behavior has not been exercised at runtime.
 
 ### P2-03 — Save synchronization presentation
 
@@ -101,7 +101,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Clarify sync availability by edition, configuration/enabled state, recent outcomes where available, and error/conflict messaging.
 **Acceptance criteria:** Users can tell whether sync is supported, configured, and enabled; recent outcomes and failures/conflicts are useful where data exists; no-op/free and Play behavior remain accurate.
 **Dependencies/blockers:** Reuse shared save-sync abstraction and review both flavor implementations plus mobile and TV settings.
-**Audit and implementation evidence:** Mobile and TV settings now distinguish unsupported sync, configuration, active work, and recorded failure using the existing free/Play implementations. Worker failures are retained for presentation and eligible for retry; Play sync no longer reports a missing Drive client or per-file errors as success, and downloads stage to a sibling temporary file before replacing local data. Source review confirms these paths and settings are wired. Account changes, sync success/failure/conflict, retry, and local-save preservation still need runtime validation.
+**Audit and implementation evidence:** Mobile and TV settings now distinguish unsupported sync, configuration, active work, and recorded failure using the existing free/Play implementations. Worker failures are retained for presentation and eligible for retry; Play sync no longer reports a missing Drive client or per-file errors as success, and downloads stage to a sibling temporary file before replacing local data. Android APK workflow run #51 passed free and Play package compilation. Account changes, sync success/failure/conflict, retry, and local-save preservation still need runtime validation.
 
 ### P2-04 — Game library organization
 
@@ -109,7 +109,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Review sorting, viewing modes, property filters, favorites, missing artwork, system browsing, and large-library navigation.
 **Acceptance criteria:** Useful organization controls are clear and work across applicable screens; existing database/query functionality is reused; large collections remain navigable.
 **Dependencies/blockers:** Audit existing DAOs, routes, and mobile/TV browsing before proposing query or schema changes.
-**Audit and implementation evidence:** The mobile game list now supports title/recent-play sorting, list/grid modes, favorites/missing-artwork filters, and filtered empty/error recovery states. A Room paging query applies the filters and stable ordering without a schema change; grid cards retain an accessible favorite action. Source review confirms the query and controls are connected. Touch, accessibility, large-library paging, state restoration, and TV behavior still need runtime checks.
+**Audit and implementation evidence:** The mobile game list now supports title/recent-play sorting, list/grid modes, favorites/missing-artwork filters, and filtered empty/error recovery states. A Room paging query applies the filters and stable ordering without a schema change; grid cards retain an accessible favorite action. Android APK workflow run #51 passed free and Play package compilation and ABI validation. Touch, accessibility, large-library paging, state restoration, and TV behavior still need runtime checks.
 
 ### P2-05 — Metadata and artwork management
 
@@ -117,7 +117,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Investigate targeted metadata refresh, artwork retrieval failure/retry, caching, and consistency.
 **Acceptance criteria:** Existing retrieval paths are reused; retry/failure behavior is clear; refresh is targeted where supported; artwork and metadata remain consistent without a second retrieval pipeline.
 **Dependencies/blockers:** First map current metadata providers, artwork storage, and cache behavior; do not introduce a parallel pipeline.
-**Audit and implementation evidence:** Existing metadata indexing and Coil artwork loading remain the retrieval paths. Failed thumbnail responses now have a five-minute cooldown before a later request can retry, avoiding permanent failure caching. There is no targeted metadata refresh API in the current architecture, so refresh remains limited by existing library indexing. Source review confirms the interceptor is registered in the shared cover loader; network failure and retry timing still need runtime validation. The cooldown does not schedule a new request for an image already displaying its fallback.
+**Audit and implementation evidence:** Existing metadata indexing and Coil artwork loading remain the retrieval paths. Failed thumbnail responses now have a five-minute cooldown before a later request can retry, avoiding permanent failure caching. There is no targeted metadata refresh API in the current architecture, so refresh remains limited by existing library indexing. Android APK workflow run #51 passed free and Play package compilation. Network failure and retry timing still need runtime validation. The cooldown does not schedule a new request for an image already displaying its fallback.
 
 ### P2-06 — Application-wide visual consistency
 
@@ -125,7 +125,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Review cards, covers, typography, spacing, icons, contrast, controls, dialogs, menus, loading/empty/error states, and transitions across mobile and TV.
 **Acceptance criteria:** Focused changes preserve Junebug's visual identity, improve measured inconsistencies, and respect platform interaction/accessibility needs.
 **Dependencies/blockers:** Use existing shared components and theme; treat `ui-reference-assets/` as visual references only.
-**Audit and implementation evidence:** Shared Compose cards, text, and favorites screens now use semantic Material color roles consistent with the existing Junebug palette, reducing hard-coded color use without changing the established visual direction. Existing Leanback styling remains the TV presentation. Source review confirms the focused mobile changes; visual, contrast, scaling, and TV presentation checks remain unverified.
+**Audit and implementation evidence:** Shared Compose cards, text, and favorites screens now use semantic Material color roles consistent with the existing Junebug palette, reducing hard-coded color use without changing the established visual direction. Existing Leanback styling remains the TV presentation. Android APK workflow run #51 passed free and Play package compilation. Visual, contrast, scaling, and TV presentation checks remain unverified.
 
 ## Phase 3 — New Features and Frontend Enhancements
 
@@ -217,6 +217,6 @@ Add newly discovered tasks here as concise entries with an identifier, descripti
 
 ## Change history
 
-- **2026-12-20** — Implemented Phase 2 source changes across TV/storage audits, save-sync status and failure handling, mobile library sorting/filtering/view modes, artwork failure cooldown, and shared visual tokens. `git diff --check` and Android resource XML parsing passed; Android runtime and GitHub Actions validation are pending. All six tasks remain IMPLEMENTED — NOT VERIFIED.
+- **2026-12-21** — Completed Phase 2 implementation and source review across TV/storage audits, save-sync status and failure handling, mobile library sorting/filtering/view modes, artwork failure cooldown, and shared visual tokens. `git diff --check` and parsing 155 Android resource XML files passed. Android APK workflow run #51 passed free bundled debug compilation, ABI validation, all five ABI/universal artifact uploads, and Play bundled debug package compilation. Run #50 exposed and a follow-up fixed two Compose import errors. Runtime UI, Android TV interaction, and sync/storage behavior still need validation; all six tasks remain IMPLEMENTED — NOT VERIFIED.
 - **2026-12-20** — Phase 1 final verification review: source inspection covered all six tasks; `git diff --check` and resource XML parsing passed. GitHub Actions Android APK run #48 (attempt 2) passed free bundled debug APK assembly and ABI artifact upload, and passed Play bundled debug packaging. The Pixel emulator UI job failed before app startup on both attempts: HOME launched `com.google.android.googlesdksetup/.DefaultActivity`, and the script timed out waiting for Pixel Launcher to resume. The screenshot workflow therefore supplied no feature runtime evidence. All six Phase 1 tasks remain IMPLEMENTED — NOT VERIFIED; manual mobile and TV interaction checks are still required.
 - **2026-12-20** — Created the tracked roadmap from the user-provided four-phase development and product improvement plan. Added task identifiers and statuses based on the repository source audit; no task was marked VERIFIED because this work did not run feature validation.
