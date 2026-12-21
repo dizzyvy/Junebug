@@ -262,7 +262,7 @@
     <string name="system_readiness_checking">Checking BIOS files…</string>
     <string name="system_readiness_selected_core">Selected core: %1$s</string>
     <string name="system_readiness_formats">Supported file types: %1$s</string>
-    <string name="system_readiness_bios_present">The selected core's required BIOS files are present.</string>
+    <string name="system_readiness_bios_present">Required BIOS files for this core are present.</string>
     <string name="system_readiness_bios_missing">Required BIOS files are missing: %1$s</string>
     <string name="system_readiness_launch_check">Core availability and device compatibility are checked when you launch the game.</string>
     <string name="library_health_title">Library health</string>
