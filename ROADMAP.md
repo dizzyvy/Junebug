@@ -19,7 +19,7 @@ This roadmap turns the product improvement plan into a tracked sequence of indep
 - **BLOCKED** — Work cannot proceed until a stated technical or external dependency is resolved.
 - **DEFERRED** — Deliberately postponed; record the reason and revisit conditions.
 
-**Current task totals (21):** 1 IN PROGRESS; 17 IMPLEMENTED — NOT VERIFIED; 2 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
+**Current task totals (20):** 1 IN PROGRESS; 17 IMPLEMENTED — NOT VERIFIED; 1 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
 
 Existing source is evidence of implementation, not proof that a task meets its acceptance criteria. Source inspection alone never qualifies a task as VERIFIED. Record verification evidence on the task: relevant behavior reviewed, platforms covered, and the appropriate validation actually performed with its result. For behavior changes, record runtime or UI validation; where compilation, tests, lint, packaging, or merged-manifest checks apply, record the authorized GitHub Actions workflow and result. For research or planning tasks, record the concrete findings that satisfy the acceptance criteria. Do not claim validation that was not run. Follow the repository's `AGENTS.md`, including its cloud-only Android validation and Git authorization rules.
 
@@ -182,13 +182,6 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Acceptance criteria:** Archives are validated before restore; restoration is staged and recoverable; conflicts require user-controlled resolution; valuable progress is never silently overwritten; mobile and TV workflows are considered.
 **Dependencies/blockers:** Requires a defined archive format and data-integrity design; inspect current save/state managers and storage abstraction first.
 
-### P4-02 — RetroAchievements
-
-**Status:** NOT STARTED
-**Description:** Investigate and plan account authentication, secure credential handling, session management, game identification, achievement retrieval/unlocks/presentation, notifications, leaderboards, and rich presence.
-**Acceptance criteria:** Supported runtime/core capabilities and service requirements are established before implementation commitments; credentials are handled securely; mobile and TV experiences and limitations are defined.
-**Dependencies/blockers:** Requires technical feasibility research across LibretroDroid and supported cores; treat as a substantial independent project.
-
 ### P4-03 — Broader emulator support
 
 **Status:** IN PROGRESS
@@ -211,7 +204,7 @@ Recommended order is Phase 1, then Phase 2, then Phase 3, then Phase 4. This is 
 1. Prioritize Phase 1 usability and recovery gaps, starting with search, then library setup/indexing and game actions; custom covers, launch recovery, and save-state work can follow as independently scoped tasks.
 2. Phase 2 should reuse the established behavior and shared storage, save, query, theme, and platform implementations. Audit mobile and TV separately where interaction differs.
 3. Recently played builds on existing game timestamps and queries. Game information, health overview, and system readiness depend on confirming available metadata and existing domain signals before designing new persistence or background work.
-4. Portable restore requires data-integrity and conflict design. RetroAchievements and netplay require runtime/core feasibility research first. These projects must not disrupt smaller improvements without a deliberate prioritization decision.
+4. Portable restore requires data-integrity and conflict design. Netplay requires runtime/core feasibility research before any implementation is considered. These projects must not disrupt smaller improvements without a deliberate prioritization decision.
 
 ## Newly discovered work
 
@@ -234,6 +227,7 @@ Run this campaign after Phase 4; this list is planned validation, not completed 
 
 ## Change history
 
+- **2026-12-21** — Removed RetroAchievements from Junebug's development goal and Phase 4 roadmap. P4-03 and P4-04 identifiers were preserved; the roadmap now tracks 20 tasks. RetroAchievements is excluded from implementation and final verification scope.
 - **2026-12-21** — Completed the two Phase 2 follow-ups and implemented Phase 3 information, health, readiness, and external-integration boundary work. `git diff --check`, parsing 155 resource XML files, workflow YAML parsing, and roadmap status recount passed. Android APK workflow run #53 passed free bundled debug compilation, ABI validation, all five ABI/universal artifact uploads, and Play bundled debug package compilation. Run #52 exposed an invalid Android string escape; the string was corrected and run #53 passed. No runtime tests were run; no Phase 1/2/3 task is marked VERIFIED. Added the post-Phase-4 runtime verification backlog.
 - **2026-12-21** — Completed Phase 2 implementation and source review across TV/storage audits, save-sync status and failure handling, mobile library sorting/filtering/view modes, artwork failure cooldown, and shared visual tokens. `git diff --check` and parsing 155 Android resource XML files passed. Android APK workflow run #51 passed free bundled debug compilation, ABI validation, all five ABI/universal artifact uploads, and Play bundled debug package compilation. Run #50 exposed and a follow-up fixed two Compose import errors. Runtime UI, Android TV interaction, and sync/storage behavior still need validation; all six tasks remain IMPLEMENTED — NOT VERIFIED.
 - **2026-12-20** — Phase 1 final verification review: source inspection covered all six tasks; `git diff --check` and resource XML parsing passed. GitHub Actions Android APK run #48 (attempt 2) passed free bundled debug APK assembly and ABI artifact upload, and passed Play bundled debug packaging. The Pixel emulator UI job failed before app startup on both attempts: HOME launched `com.google.android.googlesdksetup/.DefaultActivity`, and the script timed out waiting for Pixel Launcher to resume. The screenshot workflow therefore supplied no feature runtime evidence. All six Phase 1 tasks remain IMPLEMENTED — NOT VERIFIED; manual mobile and TV interaction checks are still required.
