@@ -73,6 +73,7 @@ import com.junebug.emulator.lib.library.covers.CustomCoverManager
 import com.junebug.emulator.lib.library.db.JunebugDatabase
 import com.junebug.emulator.lib.library.db.entity.Game
 import com.junebug.emulator.lib.preferences.SharedPreferencesHelper
+import com.junebug.emulator.lib.saves.PortableBackup
 import com.junebug.emulator.lib.savesync.SaveSyncManager
 import com.junebug.emulator.lib.storage.DirectoriesManager
 import dagger.Provides
@@ -88,6 +89,9 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
 
     @Inject
     lateinit var saveSyncManager: SaveSyncManager
+
+    @Inject
+    lateinit var portableBackup: PortableBackup
 
     @Inject
     lateinit var junebugDb: JunebugDatabase
@@ -315,6 +319,8 @@ class MainActivity : JunebugComponentActivity(), BusyActivity {
                                         ),
                                 ),
                             navController = navController,
+                            portableBackup = portableBackup,
+                            gameDao = junebugDb.gameDao(),
                         )
                     }
                     composable(MainRoute.SETTINGS_ADVANCED) {

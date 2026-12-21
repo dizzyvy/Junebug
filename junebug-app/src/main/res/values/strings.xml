@@ -115,6 +115,25 @@
     <string name="reset_settings_warning_message_description">This will reset Junebug to its factory settings. Saves and States will be preserved.</string>
 
     <string name="settings_title_save_sync">Cloud saves</string>
+    <string name="portable_backup_title">Portable saves</string>
+    <string name="portable_backup_description">Export or restore save files and save states in a Junebug archive. Backups do not include games, BIOS files, or settings.</string>
+    <string name="portable_backup_export">Create backup</string>
+    <string name="portable_backup_import">Restore backup</string>
+    <string name="portable_backup_cancel">Cancel</string>
+    <string name="portable_backup_export_complete">Save backup created.</string>
+    <string name="portable_backup_failed">The backup operation failed.</string>
+    <string name="portable_backup_conflicts_title">Existing progress found</string>
+    <string name="portable_backup_conflicts_description">Select the files to replace. Unchecked files keep their current progress. Cancel leaves all files unchanged.</string>
+    <string name="portable_backup_restore_selected">Restore selected</string>
+    <string name="portable_backup_restore_complete">Restored %1$d files; kept %2$d existing files.</string>
+    <string name="portable_backup_recovery_required">Restore stopped. Recovery information is saved at %1$s.</string>
+    <string name="portable_backup_recovery_action">Recover interrupted restore</string>
+    <string name="portable_backup_recovery_summary">Retry recovery of retained original save files.</string>
+    <string name="portable_backup_recovery_prompt">Junebug retained original files from an interrupted restore. Retry restoring those originals now?</string>
+    <string name="portable_backup_recovery_complete">Original files were restored.</string>
+    <string name="portable_backup_busy">Working with save data…</string>
+    <string name="pref_key_portable_backup">portable_backup</string>
+    <string name="pref_key_portable_recovery">portable_recovery</string>
     <string name="settings_description_save_sync">Back up and Sync your saves on the cloud</string>
     <string name="settings_save_sync_refresh">Manual Sync</string>
     <string name="settings_save_sync_refresh_description">Perform a manual Sync now.\n%1$s</string>

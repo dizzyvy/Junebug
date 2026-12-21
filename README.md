@@ -45,6 +45,8 @@ Android builds must run through GitHub Actions; do not build or package Junebug 
 
 The workflow uploads ABI-specific APK artifacts and the universal APK as `junebug-android-apk-universal`. Install the universal APK for broad device compatibility; install a matching ABI-specific artifact for a smaller download. Artifacts are retained for 14 days and are available from the successful workflow run’s **Artifacts** section.
 
+Bundled native file availability by ABI is documented in [the core ABI inventory](docs/core-abi-availability.md). File presence is not a claim of gameplay compatibility.
+
 For stable signing across CI runs, add the repository secret `JUNEBUG_DEBUG_KEYSTORE_B64` with the base64-encoded debug keystore. Without it, GitHub Actions uses its default debug keystore. Release signing is enabled only when all four release secrets are set: `JUNEBUG_RELEASE_KEYSTORE_B64`, `JUNEBUG_RELEASE_STORE_PASSWORD`, `JUNEBUG_RELEASE_KEY_ALIAS`, and `JUNEBUG_RELEASE_KEY_PASSWORD`. Never commit keystores or passwords. See [AGENTS.md](AGENTS.md) for the mandatory cloud-only build policy and CI details.
 
 ## Licensing and upstream credits

@@ -27,6 +27,7 @@ object deps {
         const val composeBom      = "2024.02.02"
         const val kotlinExtension = "1.4.6"
         const val padkit          = "1.0.0-beta1"
+        const val junit           = "4.13.2"
 
         // Make sure this is compatible with current bom versions:
         // https://developer.android.com/jetpack/compose/bom/bom-mapping
@@ -128,6 +129,7 @@ object deps {
             const val serialization = "org.jetbrains.kotlinx:kotlinx-serialization-core:${versions.serialization}"
             const val serializationJson = "org.jetbrains.kotlinx:kotlinx-serialization-json:${versions.serialization}"
         }
+        const val junit = "junit:junit:${versions.junit}"
         object play {
             const val review = "com.google.android.play:review:2.0.0"
             const val reviewKtx = "com.google.android.play:review-ktx:2.0.0"

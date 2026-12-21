@@ -68,6 +68,19 @@
         android:title="@string/settings_category_misc"
         app:iconSpaceReserved="false">
 
+        <Preference
+            android:key="@string/pref_key_portable_backup"
+            android:title="@string/portable_backup_title"
+            android:summary="@string/portable_backup_description"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="@string/pref_key_portable_recovery"
+            android:title="@string/portable_backup_recovery_action"
+            android:summary="@string/portable_backup_recovery_summary"
+            app:iconSpaceReserved="false"
+            android:visible="false" />
+
         <PreferenceScreen
             android:key="@string/pref_key_open_save_sync_settings"
             android:title="@string/settings_title_save_sync"

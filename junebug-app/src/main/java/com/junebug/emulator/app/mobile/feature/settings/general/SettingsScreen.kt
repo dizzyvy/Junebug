@@ -37,12 +37,16 @@ import com.junebug.emulator.app.utils.android.settings.booleanPreferenceState
 import com.junebug.emulator.app.utils.android.settings.indexPreferenceState
 import com.junebug.emulator.app.utils.android.settings.intPreferenceState
 import com.junebug.emulator.app.utils.android.stringListResource
+import com.junebug.emulator.lib.library.db.dao.GameDao
+import com.junebug.emulator.lib.saves.PortableBackup
 
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel,
     navController: NavController,
+    portableBackup: PortableBackup,
+    gameDao: GameDao,
 ) {
     val state =
         viewModel.uiState
@@ -87,6 +91,8 @@ fun SettingsScreen(
                 indexingInProgress = indexingInProgress,
                 isSaveSyncSupported = state.isSaveSyncSupported,
                 navController = navController,
+                portableBackup = portableBackup,
+                gameDao = gameDao,
             )
         }
     }
@@ -97,10 +103,13 @@ private fun MiscSettings(
     indexingInProgress: Boolean,
     isSaveSyncSupported: Boolean,
     navController: NavController,
+    portableBackup: PortableBackup,
+    gameDao: GameDao,
 ) {
     JunebugCardSettingsGroup(
         title = { Text(text = stringResource(id = R.string.settings_category_misc).uppercase()) },
     ) {
+        PortableBackupSettings(portableBackup, gameDao)
         if (isSaveSyncSupported) {
             JunebugSettingsMenuLink(
                 title = { Text(text = stringResource(id = R.string.settings_title_save_sync)) },

@@ -31,6 +31,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Run shared backup tests
+        run: ./gradlew --no-daemon --stacktrace :junebug-app-shared:testDebugUnitTest
+
       - name: Prepare signing keystores
         env:
           JUNEBUG_DEBUG_KEYSTORE_B64: ${{ secrets.JUNEBUG_DEBUG_KEYSTORE_B64 }}

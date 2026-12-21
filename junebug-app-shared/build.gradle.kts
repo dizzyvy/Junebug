@@ -50,6 +50,8 @@ dependencies {
     implementation(deps.libs.kotlinxCoroutinesAndroid)
     implementation(deps.libs.flowPreferences)
 
+    testImplementation(deps.libs.junit)
+
     kapt(deps.libs.androidx.room.compiler)
 }
 

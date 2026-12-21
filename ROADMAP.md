@@ -19,7 +19,7 @@ This roadmap turns the product improvement plan into a tracked sequence of indep
 - **BLOCKED** — Work cannot proceed until a stated technical or external dependency is resolved.
 - **DEFERRED** — Deliberately postponed; record the reason and revisit conditions.
 
-**Current task totals (20):** 1 IN PROGRESS; 17 IMPLEMENTED — NOT VERIFIED; 1 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
+**Current task totals (20):** 1 IN PROGRESS; 18 IMPLEMENTED — NOT VERIFIED; 0 NOT STARTED; 1 BLOCKED; 0 VERIFIED; 0 DEFERRED.
 
 Existing source is evidence of implementation, not proof that a task meets its acceptance criteria. Source inspection alone never qualifies a task as VERIFIED. Record verification evidence on the task: relevant behavior reviewed, platforms covered, and the appropriate validation actually performed with its result. For behavior changes, record runtime or UI validation; where compilation, tests, lint, packaging, or merged-manifest checks apply, record the authorized GitHub Actions workflow and result. For research or planning tasks, record the concrete findings that satisfy the acceptance criteria. Do not claim validation that was not run. Follow the repository's `AGENTS.md`, including its cloud-only Android validation and Git authorization rules.
 
@@ -177,10 +177,11 @@ Existing source is evidence of implementation, not proof that a task meets its a
 
 ### P4-01 — Portable save backup and restore
 
-**Status:** NOT STARTED
+**Status:** IMPLEMENTED — NOT VERIFIED
 **Description:** Plan a portable ZIP backup/import workflow for saves and states, with manifest/game identification, validation, staged restore, conflict resolution, and safe failure recovery. This is separate from cloud sync.
 **Acceptance criteria:** Archives are validated before restore; restoration is staged and recoverable; conflicts require user-controlled resolution; valuable progress is never silently overwritten; mobile and TV workflows are considered.
 **Dependencies/blockers:** Requires a defined archive format and data-integrity design; inspect current save/state managers and storage abstraction first.
+**Implementation and validation evidence:** Added a version-1 ZIP format with a Junebug manifest, system and ROM filename identity, save/state type, core identity, relative archive entry, size, and SHA-256. It includes `.srm` files, supported state slots/autosaves, and their metadata sidecars; it excludes ROMs, BIOS, app settings, and credentials. Import validates ZIP structure, archive and entry bounds, manifest, checksums, path and destination names, unique game mapping, and sidecar pairing before staging. Existing conflicts are listed and users select replacements individually; unchecked files are kept. Restore stages all entries and originals before replacement, uses sibling temporary files, attempts rollback on failure, retains a recovery journal if rollback fails, and exposes a retry action in mobile and TV settings. Both platforms use SAF document pickers and the same engine. Focused unit tests cover export/restore, conflict preservation and replacement, checksum mismatch, unsupported format version, traversal path rejection, ambiguous game mapping, and a game/name mismatch. Cloud execution is pending. Source and platform interaction remain unverified; provider and interrupted-operation tests are in the runtime backlog. Identity is `(systemId, fileName)`; ambiguous matches fail safely.
 
 ### P4-03 — Broader emulator support
 
@@ -189,6 +190,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Acceptance criteria:** Each support claim is accurate for its system/core/version/ABI and relevant BIOS/formats; compatibility and gameplay reliability take priority over advertised system count.
 **Dependencies/blockers:** Trace system/core configuration, delivery, native artifacts, and user-facing setup; preserve runtime identifiers.
 **Audit evidence:** Existing system/core configuration, BIOS checks, and core delivery paths are present. This ongoing area requires specific follow-up items and evidence.
+**Phase 4 audit evidence:** Added `docs/core-abi-availability.md`, sourced from all 20 `CoreID` filenames and bundled native targets. Citra has a nonempty bundled target only for arm64-v8a; PPSSPP has targets for arm64-v8a, armeabi-v7a, and x86, but not x86_64. `GameLoader` and system configurations already gate 3DS to arm64-v8a and PSP to those three available ABIs; no source mapping correction was supported. The inventory records file presence rather than gameplay compatibility. A full system, BIOS, format, and runtime compatibility review remains in progress.
 
 ### P4-04 — Netplay
 
@@ -196,6 +198,7 @@ Existing source is evidence of implementation, not proof that a task meets its a
 **Description:** Establish feasibility, supported cores, networking requirements, limitations, and user experience before proposing implementation.
 **Acceptance criteria:** A technical approach identifies runtime/core support and compatibility limits; no implementation begins before feasibility is established.
 **Dependencies/blockers:** Blocked on technical feasibility with the current emulator runtime and cores. No supported approach was established in the source audit.
+**Feasibility evidence:** As of 2026-12-21, Junebug pins LibretroDroid 0.14.0 (`buildSrc/src/main/java/deps.kt`). Its tagged [`GLRetroView.kt`](https://github.com/Swordfish90/LibretroDroid/blob/0.14.0/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt) exposes core/game loading, input, and serialization, but no session, peer transport, frame interception, synchronization, or rollback API. Tagged [`libretrodroid.cpp`](https://github.com/Swordfish90/LibretroDroid/blob/0.14.0/libretrodroid/src/main/cpp/libretrodroid.cpp) does not provide frontend netplay/session hooks. The [Libretro netplay protocol documentation](https://docs.libretro.com/development/retroarch/netplay/) describes frontend-managed TCP input exchange, canonical frame coordination, matching content/core, and deterministic behavior; those capabilities are not supplied by libretro cores alone. Junebug's serialization support is insufficient without per-frame coordination. Netplay would require a different supported frontend runtime or maintained LibretroDroid fork plus per-core compatibility, network/security, and mobile/TV session design. No speculative implementation was added; P4-04 remains BLOCKED.
 
 ## Sequencing and dependencies
 
@@ -223,11 +226,18 @@ Run this campaign after Phase 4; this list is planned validation, not completed 
 - External launch boundary: Junebug shortcut success, launch failure dialog/return, and confirmation that Help does not imply third-party emulator support.
 - Android TV D-pad navigation, selected/focused states, focus restoration, and back behavior.
 - SAF permission revocation and storage recovery; save-sync success, failure, retry, conflict, and preservation of local saves.
+- Portable backup export and archive validation using local and cloud SAF providers; cancellation and incomplete export handling.
+- Restore conflict choices, kept and replaced files, missing or ambiguous games, corrupt archives, and storage exhaustion.
+- Interrupted restore rollback, recovery journal discovery/retry, and protection of saves changed while restore is staged.
+- Android TV remote navigation and focus across backup/import pickers, conflict choices, progress, cancellation, and recovery.
+- Core availability and launch behavior across all four packaged ABIs, including the documented Citra and PPSSPP ABI exclusions; BIOS and supported-format checks.
+- Netplay remains blocked unless new version-specific runtime/core evidence establishes a supported approach.
 - Recheck changed mobile and TV UI at supported text scales and accessibility services.
 
 ## Change history
 
 - **2026-12-21** — Removed RetroAchievements from Junebug's development goal and Phase 4 roadmap. P4-03 and P4-04 identifiers were preserved; the roadmap now tracks 20 tasks. RetroAchievements is excluded from implementation and final verification scope.
+- **2026-12-21** — Implemented the portable save/state archive engine and mobile/TV SAF flows; added focused archive tests and wired them into the cloud Android APK workflow (not yet run). Added a source-based bundled core/ABI inventory. Version-specific LibretroDroid 0.14.0 evidence confirms netplay remains blocked. Phase 4 cloud validation is pending; no task is marked VERIFIED and the comprehensive runtime campaign remains deferred.
 - **2026-12-21** — Completed the two Phase 2 follow-ups and implemented Phase 3 information, health, readiness, and external-integration boundary work. `git diff --check`, parsing 155 resource XML files, workflow YAML parsing, and roadmap status recount passed. Android APK workflow run #53 passed free bundled debug compilation, ABI validation, all five ABI/universal artifact uploads, and Play bundled debug package compilation. Run #52 exposed an invalid Android string escape; the string was corrected and run #53 passed. No runtime tests were run; no Phase 1/2/3 task is marked VERIFIED. Added the post-Phase-4 runtime verification backlog.
 - **2026-12-21** — Completed Phase 2 implementation and source review across TV/storage audits, save-sync status and failure handling, mobile library sorting/filtering/view modes, artwork failure cooldown, and shared visual tokens. `git diff --check` and parsing 155 Android resource XML files passed. Android APK workflow run #51 passed free bundled debug compilation, ABI validation, all five ABI/universal artifact uploads, and Play bundled debug package compilation. Run #50 exposed and a follow-up fixed two Compose import errors. Runtime UI, Android TV interaction, and sync/storage behavior still need validation; all six tasks remain IMPLEMENTED — NOT VERIFIED.
 - **2026-12-20** — Phase 1 final verification review: source inspection covered all six tasks; `git diff --check` and resource XML parsing passed. GitHub Actions Android APK run #48 (attempt 2) passed free bundled debug APK assembly and ABI artifact upload, and passed Play bundled debug packaging. The Pixel emulator UI job failed before app startup on both attempts: HOME launched `com.google.android.googlesdksetup/.DefaultActivity`, and the script timed out waiting for Pixel Launcher to resume. The screenshot workflow therefore supplied no feature runtime evidence. All six Phase 1 tasks remain IMPLEMENTED — NOT VERIFIED; manual mobile and TV interaction checks are still required.
