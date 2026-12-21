@@ -3,8 +3,8 @@ package com.junebug.emulator.app.mobile.feature.settings.savesync
 import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -13,9 +13,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import com.junebug.emulator.R
 import com.junebug.emulator.app.shared.savesync.SaveSyncWork
+import com.junebug.emulator.app.utils.android.ComposableLifecycle
 import com.junebug.emulator.app.utils.android.settings.JunebugCardSettingsGroup
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsListMultiSelect
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsMenuLink
@@ -23,7 +25,6 @@ import com.junebug.emulator.app.utils.android.settings.JunebugSettingsPage
 import com.junebug.emulator.app.utils.android.settings.JunebugSettingsSwitch
 import com.junebug.emulator.app.utils.android.settings.booleanPreferenceState
 import com.junebug.emulator.app.utils.android.settings.stringsSetPreferenceState
-import com.junebug.emulator.app.utils.android.ComposableLifecycle
 
 @Composable
 fun SaveSyncSettingsScreen(
